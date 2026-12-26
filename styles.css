@@ -1,0 +1,603 @@
+/* ==========================================================================
+   Arwin — Warm Dark Editorial Personal Website
+   Palette:
+     Background : #100904
+     Text       : #ffedd7 (never pure white or black)
+     Surfaces   : #382416
+     Dividers   : #40372e (1px dashed)
+     Credit only: #dc5000
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+  --bg: #100904;
+  --text: #ffedd7;
+  --text-muted: rgba(255, 237, 215, 0.72);
+  --surface: #382416;
+  --surface-soft: #22140b;
+  --divider: #40372e;
+  --credit: #dc5000;
+  --nav-h: 64px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Typography rules: uppercase, weight 500, line-height 0.9 for headings & labels */
+h1,
+h2,
+h3,
+.label,
+.nav-link,
+.pill-btn,
+.scroll-hint,
+.credit-line,
+.tile-title,
+.tile-meta {
+  text-transform: uppercase;
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+}
+
+a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   Fixed Minimal Navigation (Always reachable on Intro & Gallery)
+   ========================================================================== */
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-h);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(20px, 4vw, 48px);
+  background: rgba(16, 9, 4, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px dashed var(--divider);
+}
+
+.nav-brand {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: 0.08em;
+  background: transparent;
+  border: 0;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2vw, 18px);
+}
+
+.nav-link {
+  font-size: 0.78rem;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.nav-link:hover,
+.nav-link[aria-current="true"] {
+  background: var(--surface);
+  border-color: var(--divider);
+}
+
+/* Pill buttons — strictly no drop shadows */
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1px dashed var(--divider);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.pill-btn:hover {
+  background: #4a311f;
+  border-color: var(--text);
+}
+
+.pill-btn-ghost {
+  background: var(--bg);
+}
+
+.credit-line {
+  font-size: 0.68rem;
+  color: var(--credit);
+  letter-spacing: 0.1em;
+}
+
+/* ==========================================================================
+   Main Full-Viewport Scroller (Smooth snap between Page 1 & Page 2)
+   ========================================================================== */
+#page {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+#page::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   PAGE 1: INTRO (Full Screen, lots of empty space)
+   ========================================================================== */
+#intro {
+  position: relative;
+  min-height: 100vh;
+  height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: calc(var(--nav-h) + clamp(24px, 4vh, 52px)) clamp(20px, 5vw, 64px) clamp(22px, 3vh, 36px);
+  border-bottom: 1px dashed var(--divider);
+}
+
+.intro-stage {
+  max-width: 1120px;
+  width: 100%;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr minmax(220px, 360px) 1fr;
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+}
+
+.intro-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.intro-name {
+  margin: 0;
+  font-size: clamp(3.2rem, 7.2vw, 6.4rem);
+  letter-spacing: -0.02em;
+}
+
+.intro-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.intro-bio {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.3vw, 1.05rem);
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--text-muted);
+  max-width: 34ch;
+}
+
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Centered 3D Arduino Robotics Figure */
+.robot-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 240px;
+}
+
+.robot-figure {
+  width: min(320px, 68vw);
+  height: auto;
+  display: block;
+  object-fit: contain;
+  animation: gentleFloat 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.robot-fallback {
+  width: min(290px, 64vw);
+  aspect-ratio: 1 / 1;
+  border-radius: 28px;
+  border: 1px dashed var(--divider);
+  background: var(--surface-soft);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: gentleFloat 5.6s ease-in-out infinite;
+}
+
+.robot-wrap.is-fallback .robot-figure {
+  display: none;
+}
+
+.robot-wrap.is-fallback .robot-fallback {
+  display: flex;
+}
+
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+/* Bottom Scroll Hint */
+.intro-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--divider);
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.scroll-hint {
+  background: transparent;
+  border: 0;
+  padding: 6px 0;
+  font-size: 0.74rem;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.scroll-hint:hover {
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   PAGE 2: INFINITE GALLERY (Full Screen)
+   ========================================================================== */
+#gallery {
+  position: relative;
+  height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: var(--bg);
+}
+
+#wall {
+  position: absolute;
+  inset: var(--nav-h) 0 0 0;
+  touch-action: none;
+  cursor: grab;
+  outline: 0;
+}
+
+#wall:active {
+  cursor: grabbing;
+}
+
+/* Project Tiles — flat editorial surfaces, no drop shadows */
+.tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px dashed var(--divider);
+  background: var(--surface);
+  cursor: inherit;
+  text-align: left;
+  box-shadow: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.tile:hover,
+.tile.is-tapped,
+.tile:focus-visible {
+  border-color: var(--text);
+  background: #452d1c;
+}
+
+.tile-media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-soft);
+  pointer-events: none;
+}
+
+.tile-media img,
+.tile-media svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Title overlay: revealed on hover, keyboard focus, or tap */
+.tile-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 14px;
+  background: rgba(16, 9, 4, 0.78);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.tile:hover .tile-overlay,
+.tile:focus-visible .tile-overlay,
+.tile.is-tapped .tile-overlay {
+  opacity: 1;
+}
+
+.tile-meta {
+  font-size: 0.66rem;
+  color: var(--credit);
+}
+
+.tile-title {
+  font-size: 0.96rem;
+  color: var(--text);
+}
+
+.tile-tap-cue {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+/* Gallery bottom bar — clear escape hatch back to Intro */
+.gallery-bar {
+  position: absolute;
+  left: clamp(16px, 3vw, 32px);
+  right: clamp(16px, 3vw, 32px);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.gallery-bar-info {
+  pointer-events: auto;
+  background: rgba(16, 9, 4, 0.92);
+  border: 1px dashed var(--divider);
+  border-radius: 999px;
+  padding: 10px 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gallery-bar-info span {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.gallery-bar-actions {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   Project Detail Modal (<dialog>) — zero drop shadows
+   ========================================================================== */
+dialog {
+  border: 1px dashed var(--divider);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 22px;
+  width: min(92vw, 520px);
+  box-shadow: none;
+  text-align: left;
+}
+
+dialog::backdrop {
+  background: rgba(16, 9, 4, 0.84);
+}
+
+.modal-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px dashed var(--divider);
+  background: var(--surface-soft);
+  margin-bottom: 18px;
+}
+
+.modal-media img,
+.modal-media svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.modal-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.modal-desc {
+  margin: 0 0 20px;
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--divider);
+}
+
+/* ==========================================================================
+   Responsive (Phones & Narrow Screens)
+   ========================================================================== */
+@media (max-width: 860px) {
+  #intro {
+    padding-top: calc(var(--nav-h) + 20px);
+  }
+
+  .intro-stage {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 18px;
+  }
+
+  .intro-left,
+  .intro-right {
+    align-items: center;
+  }
+
+  .robot-wrap {
+    order: 2;
+    min-height: 170px;
+  }
+
+  .robot-figure,
+  .robot-fallback {
+    width: min(210px, 52vw);
+  }
+
+  .intro-right {
+    order: 3;
+  }
+
+  .intro-bio {
+    max-width: 42ch;
+    font-size: 0.92rem;
+  }
+
+  .gallery-bar-info {
+    display: none;
+  }
+
+  .gallery-bar {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-nav {
+    padding: 0 14px;
+  }
+
+  .nav-link {
+    padding: 8px 11px;
+    font-size: 0.72rem;
+  }
+
+  .intro-footer {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion Support
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  #page {
+    scroll-behavior: auto;
+  }
+
+  .robot-figure,
+  .robot-fallback {
+    animation: none !important;
+  }
+
+  .tile,
+  .tile-overlay,
+  .nav-link,
+  .pill-btn {
+    transition: none !important;
+  }
+}

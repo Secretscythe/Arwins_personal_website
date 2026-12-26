@@ -1,835 +1,113 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arwin — Infinite Portfolio Gallery</title>
-<link rel="icon" type="image/png" href="./favicon.png">
-<meta name="description" content="Arwin (@Secretscythe) — Personal website and drag-around infinite gallery of software, hardware, and web projects.">
-<style>
-:root {
-  color-scheme: dark;
-  --wall: #000000;
-  --ink: #ffffff;
-  --muted: rgba(255, 255, 255, 0.72);
-  --card: #15171d;
-  --accent: #7cc4ff;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html, body {
-  margin: 0;
-  height: 100%;
-  overflow: hidden;
-  background: var(--wall);
-  color: var(--ink);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Full-viewport vertical scroller with snap between Title Page and Gallery */
-#page {
-  position: fixed;
-  inset: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scroll-snap-type: y mandatory;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-}
-
-#page::-webkit-scrollbar {
-  display: none;
-}
-
-/* ==========================================================================
-   Section 1: Full-Screen Title Page
-   ========================================================================== */
-#hero {
-  position: relative;
-  height: 100vh;
-  min-height: 100dvh;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 32px 24px 88px;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 22% 24%, rgba(58, 85, 217, 0.32), transparent 44%),
-    radial-gradient(circle at 78% 28%, rgba(46, 196, 182, 0.24), transparent 42%),
-    radial-gradient(circle at 52% 82%, rgba(142, 91, 217, 0.24), transparent 46%),
-    #04060b;
-}
-
-/* Subtle decorative floating glass orbs */
-.hero-orb {
-  position: absolute;
-  border-radius: 26px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(189, 224, 255, 0.04));
-  box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.35), 0 0 40px rgba(124, 196, 255, 0.14);
-  pointer-events: none;
-  animation: floatOrb 9s ease-in-out infinite;
-}
-
-.hero-orb-1 {
-  width: 140px;
-  height: 168px;
-  top: 12%;
-  left: 9%;
-  transform: rotate(-10deg);
-}
-
-.hero-orb-2 {
-  width: 124px;
-  height: 148px;
-  bottom: 18%;
-  right: 10%;
-  transform: rotate(9deg);
-  animation-delay: -4.5s;
-}
-
-@keyframes floatOrb {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -14px; }
-}
-
-.hero-inner {
-  position: relative;
-  z-index: 2;
-  max-width: 720px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.hero-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #bde0ff;
-  margin-bottom: 22px;
-}
-
-.hero-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #2ec4b6;
-  box-shadow: 0 0 10px #2ec4b6;
-}
-
-.hero-title {
-  margin: 0 0 16px;
-  font-size: clamp(3.1rem, 9vw, 6.2rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.02;
-  background: linear-gradient(135deg, #ffffff 15%, #cfe7ff 58%, #7cc4ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.hero-sub {
-  margin: 0 0 32px;
-  font-size: clamp(1rem, 2.2vw, 1.25rem);
-  line-height: 1.55;
-  color: var(--muted);
-  max-width: 48ch;
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-}
-
-.hero-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 22px;
-  border-radius: 12px;
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
-}
-
-.hero-btn-primary {
-  background: linear-gradient(135deg, #3a7bd5, #569ef8);
-  border-color: rgba(189, 224, 255, 0.7);
-  color: #ffffff;
-  box-shadow: 0 10px 28px rgba(58, 123, 213, 0.38);
-}
-
-.hero-btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 34px rgba(86, 158, 248, 0.5);
-}
-
-.hero-btn-ghost {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.hero-btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.16);
-  transform: translateY(-2px);
-}
-
-.scroll-cue {
-  position: absolute;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  left: 50%;
-  transform: translateX(-50%);
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  border: 0;
-  color: rgba(255, 255, 255, 0.7);
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-}
-
-.scroll-arrow {
-  font-size: 1.15rem;
-  animation: bounceDown 1.7s ease-in-out infinite;
-}
-
-@keyframes bounceDown {
-  0%, 100% { transform: translateY(0); opacity: 0.65; }
-  50% { transform: translateY(6px); opacity: 1; }
-}
-
-/* ==========================================================================
-   Section 2: Infinite Frosted-Glass Gallery
-   ========================================================================== */
-#gallery-section {
-  position: relative;
-  height: 100vh;
-  min-height: 100dvh;
-  overflow: hidden;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  background: radial-gradient(circle at 50% 40%, #0b0e16 0%, #000000 72%);
-}
-
-#wall {
-  position: absolute;
-  inset: 0;
-  touch-action: none;
-  cursor: grab;
-  outline: 0;
-}
-
-#wall:active {
-  cursor: grabbing;
-}
-
-.art {
-  position: absolute;
-  left: 0;
-  top: 0;
-  padding: 12px;
-  border-radius: 18px;
-  border: 1px solid #fff6;
-  background: linear-gradient(135deg, #fff6, #fff1 35%, #ffffff08 65%, #bde0ff55);
-  box-shadow:
-    inset 1px 1px 2px #fffc,
-    inset -1px -1px 3px #bde0ff88,
-    0 0 24px #9cc9ff30;
-  cursor: inherit;
-  color: var(--ink);
-  text-align: left;
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.art:hover {
-  border-color: #fffb;
-  box-shadow:
-    inset 1px 1px 2px #fff,
-    inset -1px -1px 4px #bde0ffcc,
-    0 0 34px #9cc9ff55;
-}
-
-.art:focus-visible {
-  outline: 3px solid var(--ink);
-}
-
-.art-frame {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 0 0 1px #fff5;
-  pointer-events: none;
-}
-
-.art-frame svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.art-caption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 28px 12px 10px;
-  background: linear-gradient(to top, rgba(8, 10, 16, 0.92) 15%, rgba(8, 10, 16, 0.45) 68%, transparent);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.art-tag {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #bde0ff;
-}
-
-.art-title {
-  font-size: 0.95rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: #ffffff;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
-}
-
-/* Floating HUD inside Gallery Section */
-.gallery-hud {
-  position: absolute;
-  left: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  z-index: 10;
-  background: rgba(21, 23, 29, 0.86);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-  padding: 12px 16px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 14px;
-  max-width: calc(100vw - 32px);
-}
-
-.hud-text {
-  pointer-events: none;
-}
-
-.gallery-hud h2 {
-  font-size: 1.02rem;
-  margin: 0;
-  letter-spacing: -0.01em;
-}
-
-.gallery-hud p {
-  margin: 2px 0 0;
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-
-.hud-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.hud-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  color: #ffffff;
-  text-decoration: none;
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 0.16s ease, transform 0.16s ease;
-}
-
-.hud-link:hover {
-  background: rgba(189, 224, 255, 0.25);
-  transform: translateY(-1px);
-}
-
-/* Modal detail dialog */
-dialog {
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  border-radius: 20px;
-  background: rgba(21, 23, 29, 0.95);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  color: var(--ink);
-  padding: 18px;
-  width: min(90vw, 460px);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
-  text-align: left;
-}
-
-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(6px);
-}
-
-.dlg-art {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  margin-bottom: 14px;
-}
-
-.dlg-art svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.dlg-tag {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #bde0ff;
-  margin-bottom: 4px;
-}
-
-.dlg-title {
-  margin: 0 0 8px;
-  font-size: 1.35rem;
-  line-height: 1.2;
-}
-
-.dlg-desc {
-  margin: 0 0 14px;
-  font-size: 0.92rem;
-  line-height: 1.55;
-  color: var(--muted);
-}
-
-.dlg-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 16px;
-}
-
-.dlg-pill {
-  font-size: 0.74rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #e6f2ff;
-}
-
-.dlg-actions {
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  align-items: center;
-}
-
-.dlg-btn {
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  padding: 9px 16px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.dlg-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.dlg-btn-primary {
-  background: #3a7bd5;
-  border-color: #6ba8ff;
-}
-
-.dlg-btn-primary:hover {
-  background: #4b8ce6;
-}
-
-@media (max-width: 640px) {
-  .hero-orb {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #page { scroll-behavior: auto; }
-  .hero-orb, .scroll-arrow { animation: none; }
-}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Arwin — Personal Website</title>
+  <meta
+    name="description"
+    content="Arwin — Student developer and maker building Python apps, web tools, and Arduino robotics."
+  />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-<div id="page">
-  <!-- Section 1: Title Page -->
-  <section id="hero" aria-label="Welcome">
-    <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
-    <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
-
-    <div class="hero-inner">
-      <div class="hero-kicker">
-        <span class="hero-dot" aria-hidden="true"></span>
-        <span>Personal Portfolio · @Secretscythe</span>
-      </div>
-
-      <h1 class="hero-title">Arwin</h1>
-
-      <p class="hero-sub">
-        Student developer &amp; maker building Python apps, web tools, and
-        Arduino hardware. Scroll down to explore my infinite project gallery.
-      </p>
-
-      <div class="hero-actions">
-        <button class="hero-btn hero-btn-primary" type="button" id="enter-gallery">
-          Explore Gallery ↓
-        </button>
-        <a class="hero-btn hero-btn-ghost" href="https://github.com/Secretscythe" target="_blank" rel="noopener noreferrer">
-          GitHub Profile ↗
-        </a>
-      </div>
+  <!-- Fixed Minimal Navigation (Always reachable) -->
+  <nav class="site-nav" aria-label="Primary">
+    <button class="nav-brand" type="button" id="nav-brand">Arwin</button>
+    <div class="nav-links">
+      <button class="nav-link" type="button" id="nav-about" aria-current="true">About</button>
+      <button class="nav-link" type="button" id="nav-gallery" aria-current="false">Gallery</button>
+      <a class="nav-link" href="mailto:arwin.racha@gmail.com">Contact</a>
     </div>
+  </nav>
 
-    <button class="scroll-cue" type="button" id="scroll-cue" aria-label="Scroll down to gallery">
-      <span>Scroll down to explore</span>
-      <span class="scroll-arrow" aria-hidden="true">↓</span>
-    </button>
-  </section>
+  <div id="page">
+    <!-- PAGE 1: INTRO (Full Screen) -->
+    <section id="intro" aria-label="Introduction">
+      <div class="intro-stage">
+        <div class="intro-left">
+          <span class="credit-line">Portfolio · 2026</span>
+          <h1 class="intro-name">Arwin</h1>
+        </div>
 
-  <!-- Section 2: Infinite Gallery -->
-  <section id="gallery-section" aria-label="Infinite project gallery">
-    <main id="wall" tabindex="0" aria-label="Arwin's infinite project gallery. Drag, scroll, or use arrow keys to explore."></main>
-
-    <div class="gallery-hud">
-      <div class="hud-text">
-        <h2>Arwin's Infinite Gallery</h2>
-        <p>Drag, scroll, or use arrow keys · Tap any tile to view</p>
-      </div>
-      <div class="hud-actions">
-        <button class="hud-link" type="button" id="back-to-top">↑ Top</button>
-        <a class="hud-link" href="https://github.com/Secretscythe" target="_blank" rel="noopener noreferrer">
-          @Secretscythe ↗
-        </a>
-      </div>
-    </div>
-  </section>
-</div>
-
-<dialog id="view">
-  <div id="dlg-content"></div>
-</dialog>
-
-<script>
-const ITEMS = [
-  {
-    title: "Hi, I'm Arwin",
-    tag: "About Me",
-    desc: "Student developer and builder (@Secretscythe) crafting Python apps, web tools, and Arduino hardware projects. Drag around this endless wall to explore my work!",
-    stack: ["Python", "Streamlit", "JavaScript", "Arduino", "GitHub"],
-    url: "https://github.com/Secretscythe",
-    cta: "Visit GitHub Profile ↗",
-    palette: ["#17203f", "#3a55d9", "#2ec4b6", "#ffb627", "#f4f1ff"],
-    variant: 0
-  },
-  {
-    title: "MedLoop",
-    tag: "Health Tech · Featured",
-    desc: "Medicine Waste Reduction platform connecting donors, buyers, drivers, and admins with two-stage photo verification so sealed, in-date medicine never goes to waste.",
-    stack: ["Python", "Streamlit", "SQLite", "bcrypt", "Plotly"],
-    url: "https://github.com/Secretscythe/medicine-waste-reduction",
-    cta: "View Repository ↗",
-    palette: ["#0f2544", "#346eaa", "#96b5d8", "#2ec4b6", "#f4f1ff"],
-    variant: 2
-  },
-  {
-    title: "Arduino Projects",
-    tag: "Hardware & Embedded",
-    desc: "A collection of hands-on microcontroller circuits, sensor experiments, and embedded C++ sketches built with Arduino.",
-    stack: ["Arduino", "C++", "Electronics", "Sensors"],
-    url: "https://github.com/Secretscythe/Arduino_projects",
-    cta: "View Repository ↗",
-    palette: ["#1b1a3a", "#ff5d73", "#ffb627", "#2ec4b6", "#f4f1ff"],
-    variant: 1
-  },
-  {
-    title: "Monthly Expense",
-    tag: "Finance App",
-    desc: "Personal monthly expense tracker designed to log spending, categorize budgets, and keep finances clear at a glance.",
-    stack: ["Python", "Budgeting", "Data Visualization"],
-    url: "https://github.com/Secretscythe/Monthly_expense",
-    cta: "View Repository ↗",
-    palette: ["#132a2e", "#2ec4b6", "#7ac74f", "#ffb627", "#f4f1ff"],
-    variant: 3
-  },
-  {
-    title: "Web Calculator",
-    tag: "Web App",
-    desc: "Fast, responsive browser-based calculator built with clean front-end code for everyday arithmetic.",
-    stack: ["HTML", "CSS", "JavaScript"],
-    url: "https://github.com/Secretscythe/web-calculator",
-    cta: "View Repository ↗",
-    palette: ["#24163d", "#8e5bd9", "#ff5d73", "#ffb627", "#f4f1ff"],
-    variant: 0
-  },
-  {
-    title: "Report Card Generator",
-    tag: "Education Tool",
-    desc: "Automated student grade report card generator that computes averages, letter grades, and formatted summaries.",
-    stack: ["Python", "Automation", "Education"],
-    url: "https://github.com/Secretscythe/student-grade-report-card-generator",
-    cta: "View Repository ↗",
-    palette: ["#1d2240", "#3a55d9", "#ffb627", "#ff5d73", "#f4f1ff"],
-    variant: 1
-  },
-  {
-    title: "SummerDevs Projects",
-    tag: "Collaboration",
-    desc: "Software builds, prototypes, and team experiments created as part of SummerDevs.",
-    stack: ["Teamwork", "Web", "Python", "Git"],
-    url: "https://github.com/Secretscythe/SummerDevs_Projects",
-    cta: "View Repository ↗",
-    palette: ["#2c1528", "#ff5d73", "#8e5bd9", "#2ec4b6", "#f4f1ff"],
-    variant: 2
-  },
-  {
-    title: "Arwin's Site",
-    tag: "Interactive Portfolio",
-    desc: "This infinite frosted-glass gallery—built with vanilla HTML, CSS, JavaScript, and a Streamlit wrapper.",
-    stack: ["HTML", "CSS", "JavaScript", "Streamlit"],
-    url: "https://github.com/Secretscythe/Arwins_personal_website",
-    cta: "View Source ↗",
-    palette: ["#11192c", "#2ec4b6", "#3a55d9", "#7ac74f", "#f4f1ff"],
-    variant: 3
-  }
-];
-
-function makeSvg(item, seed) {
-  const p = item.palette;
-  const c = (k) => p[(k + seed) % p.length];
-  const v = (item.variant + seed) % 4;
-  const shapes = [
-    `<circle cx="50" cy="52" r="32" fill="${c(1)}"/><rect y="68" width="100" height="32" fill="${c(2)}"/>`,
-    `<path d="M0 100L40 25L70 100Z" fill="${c(1)}"/><path d="M35 100L72 45L100 100Z" fill="${c(2)}"/><circle cx="75" cy="22" r="10" fill="${c(3)}"/>`,
-    [45, 33, 21, 9].map((r, k) => `<circle cx="50" cy="48" r="${r}" fill="${c(k + 1)}"/>`).join(""),
-    `<path d="M0 0H50V50Z M50 50H100V100Z" fill="${c(1)}"/><circle cx="72" cy="28" r="22" fill="${c(2)}"/><rect x="8" y="56" width="34" height="34" rx="6" fill="${c(3)}"/>`
-  ][v];
-  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${item.title}"><rect width="100" height="100" fill="${p[0]}"/>${shapes}</svg>`;
-}
-
-const page = document.getElementById("page");
-const hero = document.getElementById("hero");
-const gallerySection = document.getElementById("gallery-section");
-const wall = document.getElementById("wall");
-const dlg = document.getElementById("view");
-const dlgContent = document.getElementById("dlg-content");
-
-document.getElementById("enter-gallery").addEventListener("click", () => {
-  gallerySection.scrollIntoView({ behavior: "smooth" });
-});
-document.getElementById("scroll-cue").addEventListener("click", () => {
-  gallerySection.scrollIntoView({ behavior: "smooth" });
-});
-document.getElementById("back-to-top").addEventListener("click", () => {
-  hero.scrollIntoView({ behavior: "smooth" });
-});
-
-const CW = 250;
-const CH = 290;
-let x = 0, y = 0, vx = 0, vy = 0;
-let tiles = [], cols, rows, down = null, moved = 0;
-
-function openModal(item, svgHtml) {
-  const pills = item.stack.map((s) => `<span class="dlg-pill">${s}</span>`).join("");
-  dlgContent.innerHTML = `
-    <div class="dlg-art">${svgHtml}</div>
-    <div class="dlg-tag">${item.tag}</div>
-    <h2 class="dlg-title">${item.title}</h2>
-    <p class="dlg-desc">${item.desc}</p>
-    <div class="dlg-pills">${pills}</div>
-    <div class="dlg-actions">
-      <a class="dlg-btn dlg-btn-primary" href="${item.url}" target="_blank" rel="noopener noreferrer">${item.cta}</a>
-      <form method="dialog" style="margin:0"><button class="dlg-btn">Close</button></form>
-    </div>
-  `;
-  dlg.showModal();
-}
-
-function build() {
-  wall.innerHTML = "";
-  tiles = [];
-  cols = Math.ceil(innerWidth / CW) + 2;
-  rows = Math.ceil(innerHeight / CH) + 2;
-
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const el = document.createElement("button");
-      el.className = "art";
-      const i = (r * 5 + c) % 24;
-      const item = ITEMS[i % ITEMS.length];
-      const w = 186 + (i % 3) * 18;
-      const h = 198 + (i % 4) * 22;
-      const svgHtml = makeSvg(item, Math.floor(i / ITEMS.length));
-
-      el.style.width = w + "px";
-      el.style.height = h + "px";
-      el.innerHTML = `
-        <div class="art-frame">
-          ${svgHtml}
-          <div class="art-caption">
-            <span class="art-tag">${item.tag}</span>
-            <span class="art-title">${item.title}</span>
+        <div class="robot-wrap" id="robot-wrap">
+          <img
+            class="robot-figure"
+            id="robot-img"
+            src="./assets/robot.png"
+            alt="3D Arduino robotics prototype"
+          />
+          <div class="robot-fallback" aria-label="Arduino robotics placeholder">
+            <svg viewBox="0 0 220 220" width="100%" height="100%" role="img" aria-label="Arduino robot placeholder">
+              <rect x="44" y="66" width="132" height="92" rx="18" fill="#382416" stroke="#40372e" stroke-width="2" stroke-dasharray="5 5" />
+              <rect x="66" y="88" width="88" height="36" rx="10" fill="#100904" stroke="#40372e" stroke-width="2" />
+              <circle cx="92" cy="106" r="10" fill="#ffedd7" fill-opacity="0.85" />
+              <circle cx="128" cy="106" r="10" fill="#ffedd7" fill-opacity="0.85" />
+              <line x1="110" y1="66" x2="110" y2="38" stroke="#40372e" stroke-width="3" />
+              <circle cx="110" cy="34" r="7" fill="#dc5000" />
+              <rect x="30" y="136" width="20" height="44" rx="10" fill="#382416" stroke="#40372e" stroke-width="2" />
+              <rect x="170" y="136" width="20" height="44" rx="10" fill="#382416" stroke="#40372e" stroke-width="2" />
+              <line x1="74" y1="140" x2="146" y2="140" stroke="#40372e" stroke-width="2" stroke-dasharray="4 4" />
+            </svg>
           </div>
         </div>
-      `;
-      el.onclick = () => {
-        if (moved < 8) openModal(item, svgHtml);
-      };
 
-      wall.append(el);
-      tiles.push({ el, c, r, dx: (CW - w) / 2, dy: (CH - h) / 2 + (c % 2) * 70 });
-    }
-  }
-  draw();
-}
+        <div class="intro-right">
+          <p class="intro-bio">
+            I'm Arwin, a student developer and maker building Python apps, web
+            tools, and Arduino robotics. I enjoy turning rough ideas into
+            interactive software and hands-on hardware. Scroll down to explore
+            my projects.
+          </p>
+          <div class="intro-actions">
+            <button class="pill-btn" type="button" id="enter-gallery-btn">Open Gallery ↓</button>
+            <a class="pill-btn pill-btn-ghost" href="mailto:arwin.racha@gmail.com">Email Me</a>
+          </div>
+        </div>
+      </div>
 
-const wrap = (n, m) => ((n % m) + m) % m;
+      <div class="intro-footer">
+        <span class="credit-line">Arduino · Python · Web</span>
+        <button class="scroll-hint" type="button" id="scroll-hint" aria-label="Scroll down to gallery">
+          <span>Scroll</span>
+          <span aria-hidden="true">↓</span>
+        </button>
+      </div>
+    </section>
 
-function draw() {
-  for (const t of tiles) {
-    const px = wrap(t.c * CW + x + CW, cols * CW) - CW + t.dx;
-    const py = wrap(t.r * CH + y + CH, rows * CH) - CH + t.dy;
-    t.el.style.transform = `translate(${px}px, ${py}px)`;
-  }
-}
+    <!-- PAGE 2: INFINITE GALLERY -->
+    <section id="gallery" aria-label="Infinite project gallery">
+      <main
+        id="wall"
+        tabindex="0"
+        aria-label="Infinite project gallery. Drag, swipe, scroll, or use arrow keys to explore."
+      ></main>
 
-function move(a, b) {
-  x += a;
-  y += b;
-  draw();
-}
+      <div class="gallery-bar">
+        <div class="gallery-bar-info">
+          <span class="credit-line">Infinite Gallery</span>
+          <span>Drag, scroll, or use arrow keys · Tap a tile</span>
+        </div>
+        <div class="gallery-bar-actions">
+          <button class="pill-btn" type="button" id="back-to-intro">↑ Back to Intro</button>
+        </div>
+      </div>
+    </section>
+  </div>
 
-wall.onpointerdown = (e) => {
-  down = { x: e.clientX, y: e.clientY };
-  moved = 0;
-  vx = vy = 0;
-};
+  <!-- Project Detail Lightbox -->
+  <dialog id="project-modal" aria-label="Project details">
+    <div id="modal-body"></div>
+  </dialog>
 
-addEventListener("pointermove", (e) => {
-  if (!down) return;
-  vx = e.clientX - down.x;
-  vy = e.clientY - down.y;
-  moved += Math.abs(vx) + Math.abs(vy);
-  down = { x: e.clientX, y: e.clientY };
-  move(vx, vy);
-});
-
-function up() {
-  if (!down) return;
-  down = null;
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    requestAnimationFrame(glide);
-  }
-}
-
-function glide() {
-  if (down || Math.abs(vx) + Math.abs(vy) < 0.5) return;
-  vx *= 0.93;
-  vy *= 0.93;
-  move(vx, vy);
-  requestAnimationFrame(glide);
-}
-
-addEventListener("pointerup", up);
-addEventListener("pointercancel", up);
-
-// Only hijack wheel when the gallery section is snapped into view
-wall.addEventListener("wheel", (e) => {
-  const inGallery = page.scrollTop >= gallerySection.offsetTop - 8;
-  if (!inGallery) return;
-  e.preventDefault();
-  move(-e.deltaX, -e.deltaY);
-}, { passive: false });
-
-wall.onkeydown = (e) => {
-  const d = {
-    ArrowLeft: [80, 0],
-    ArrowRight: [-80, 0],
-    ArrowUp: [0, 80],
-    ArrowDown: [0, -80]
-  }[e.key];
-  if (d) {
-    e.preventDefault();
-    moved = 0;
-    move(...d);
-  }
-};
-
-dlg.addEventListener("click", (e) => {
-  if (e.target === dlg) dlg.close();
-});
-
-wall.onscroll = () => {
-  wall.scrollTop = wall.scrollLeft = 0;
-};
-
-addEventListener("resize", build);
-build();
-</script>
+  <script src="./projects.js"></script>
+  <script src="./script.js"></script>
 </body>
 </html>
