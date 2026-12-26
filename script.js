@@ -304,7 +304,7 @@
     window.addEventListener("pointerup", releasePointer);
     window.addEventListener("pointercancel", releasePointer);
 
-    // Bidirectional wheel exit: up returns to About, down moves to Contact
+    // Bidirectional wheel exit: up returns to Hero, down moves to About/Contact
     let wheelDepth = 0;
     const MAX_WHEEL_DEPTH = 360;
     let sectionLock = false;
@@ -330,14 +330,14 @@
         if (mostlyVertical && e.deltaY < 0) {
           if (wheelDepth <= 0) {
             lockTransition();
-            scrollToSection(aboutSection);
+            scrollToSection(heroSection);
             return;
           }
           wheelDepth = Math.max(0, wheelDepth + e.deltaY);
         } else if (mostlyVertical && e.deltaY > 0) {
           if (wheelDepth >= MAX_WHEEL_DEPTH) {
             lockTransition();
-            scrollToSection(contactSection);
+            scrollToSection(aboutSection);
             return;
           }
           wheelDepth = Math.min(MAX_WHEEL_DEPTH, wheelDepth + e.deltaY);
@@ -352,10 +352,10 @@
     page.addEventListener("scroll", () => {
       const top = page.scrollTop;
       const galTop = gallerySection.offsetTop;
-      const conTop = contactSection.offsetTop;
+      const aboutTop = aboutSection.offsetTop;
       if (top < galTop - 40) {
         wheelDepth = 0;
-      } else if (top > (galTop + conTop) * 0.5) {
+      } else if (top > (galTop + aboutTop) * 0.5) {
         wheelDepth = MAX_WHEEL_DEPTH;
       }
     });

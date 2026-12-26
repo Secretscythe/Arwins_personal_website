@@ -77,8 +77,8 @@
           <button
             class="hero-scroll-btn"
             type="button"
-            data-nav-target="about"
-            aria-label="Scroll down to About"
+            data-nav-target="gallery"
+            aria-label="Scroll down to Infinite Gallery"
           >
             <span>Scroll</span>
             <span aria-hidden="true">↓</span>
@@ -87,11 +87,31 @@
       </div>
     </section>
 
-    <!-- PAGE 2: SHORT ABOUT + INTERESTING FACTS -->
+    <!-- PAGE 2: INFINITE PROJECT GALLERY (Between Hero and About/Contact) -->
+    <section id="gallery" aria-label="Infinite project gallery">
+      <main
+        id="wall"
+        tabindex="0"
+        aria-label="Infinite project gallery. Drag, swipe, scroll, or use arrow keys to explore."
+      ></main>
+
+      <div class="gallery-bar">
+        <div class="gallery-bar-info">
+          <span class="mono-label">01 // Infinite Gallery</span>
+          <span>Drag or arrow keys · Scroll up for Hero, down for About</span>
+        </div>
+        <div class="gallery-bar-actions">
+          <button class="pill-btn" type="button" data-nav-target="hero">↑ Hero</button>
+          <button class="pill-btn" type="button" data-nav-target="about">↓ About</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: SHORT ABOUT + INTERESTING FACTS -->
     <section id="about" aria-label="About Arwin">
       <div class="section-inner">
         <div class="section-head">
-          <span class="mono-label">01 // About</span>
+          <span class="mono-label">02 // About</span>
           <h2 class="section-title">Arwin · @Secretscythe</h2>
           <p class="section-bio">
             I'm Arwin, a student developer and maker building Python apps, web
@@ -127,32 +147,12 @@
         </div>
 
         <div class="section-actions">
-          <button class="pill-btn pill-btn-lime" type="button" data-nav-target="gallery">
-            Enter Project Gallery ↓
+          <button class="pill-btn pill-btn-lime" type="button" data-nav-target="contact">
+            Contact Info ↓
           </button>
-          <button class="pill-btn" type="button" data-nav-target="hero">
-            ↑ Back to Tank
+          <button class="pill-btn" type="button" data-nav-target="gallery">
+            ↑ Back to Gallery
           </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- PAGE 3: INFINITE PROJECT GALLERY -->
-    <section id="gallery" aria-label="Infinite project gallery">
-      <main
-        id="wall"
-        tabindex="0"
-        aria-label="Infinite project gallery. Drag, swipe, scroll, or use arrow keys to explore."
-      ></main>
-
-      <div class="gallery-bar">
-        <div class="gallery-bar-info">
-          <span class="mono-label">02 // Infinite Gallery</span>
-          <span>Drag or arrow keys · Scroll up/down to leave</span>
-        </div>
-        <div class="gallery-bar-actions">
-          <button class="pill-btn" type="button" data-nav-target="about">↑ About</button>
-          <button class="pill-btn" type="button" data-nav-target="contact">↓ Contact</button>
         </div>
       </div>
     </section>
