@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedLoop — Medicine Waste Reduction</title>
+  <meta
+    name="description"
+    content="MedLoop is an open-source platform for donating and buying sealed, admin-verified unused medicine with two-stage photo checks."
+  />
+  <link rel="icon" type="image/svg+xml" href="./logo_mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700..800;1,9..144,700..800&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="nav-wrap">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <img class="brand-logo" src="./logo_mark.svg" alt="MedLoop logo" />
+        <span>
+          <span class="brand-name">Medicine Waste Reduction</span>
+          <span class="brand-sub">MedLoop · Open Source</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#roles">Roles</a>
+        <a href="#features">Features</a>
+        <a href="#quickstart">Quick Start</a>
+      </nav>
+
+      <a
+        class="btn btn-ink"
+        href="https://github.com/Secretscythe/medicine-waste-reduction"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub ↗
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            <span>Open-Source Health Tech · MedLoop v2</span>
+          </div>
+
+          <h1 class="hero-title">
+            Don't let unused medicine go to <em>waste.</em>
+          </h1>
+
+          <p class="hero-sub">
+            MedLoop connects donors, buyers, drivers, and admin reviewers in one
+            transparent loop—checking every sealed pack twice before it reaches
+            someone who needs it.
+          </p>
+
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary"
+              href="https://github.com/Secretscythe/medicine-waste-reduction"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View Repository ↗
+            </a>
+            <a class="btn btn-secondary" href="#quickstart">Run Locally ↓</a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-item">
+              <strong>2×</strong>
+              <span>Admin photo checks</span>
+            </div>
+            <div class="stat-item">
+              <strong>4 Roles</strong>
+              <span>User, Driver, Admin, Master</span>
+            </div>
+            <div class="stat-item">
+              <strong>100%</strong>
+              <span>Python + Streamlit + SQLite</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ticket-stage">
+          <div class="sticker">Try clicking steps!</div>
+          <div class="ticket-card" role="region" aria-label="Interactive verification loop">
+            <div class="ticket-header">
+              <div class="ticket-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span>ORDER #1042 · LIVE LOOP</span>
+            </div>
+
+            <div class="ticket-body">
+              <div class="ticket-med">
+                <div>
+                  <h3>Amoxicillin 500 mg</h3>
+                  <p>1 sealed pack · Austin · Exp 10 / 2028</p>
+                </div>
+                <span class="status-badge" id="ticket-badge">Step 1 · Pending review</span>
+              </div>
+
+              <div class="ticket-steps">
+                <button class="ticket-step active" type="button" data-step="0" aria-pressed="true">
+                  <span class="step-num">01</span>
+                  <span class="step-text">
+                    <strong>Donor submits pack</strong>
+                    <span>Front &amp; back photos uploaded</span>
+                  </span>
+                </button>
+                <button class="ticket-step" type="button" data-step="1" aria-pressed="false">
+                  <span class="step-num">02</span>
+                  <span class="step-text">
+                    <strong>Admin reviews listing</strong>
+                    <span>3-point safety checklist verified</span>
+                  </span>
+                </button>
+                <button class="ticket-step" type="button" data-step="2" aria-pressed="false">
+                  <span class="step-num">03</span>
+                  <span class="step-text">
+                    <strong>Driver pickup check</strong>
+                    <span>Fresh pickup photos sent to admin</span>
+                  </span>
+                </button>
+                <button class="ticket-step" type="button" data-step="3" aria-pressed="false">
+                  <span class="step-num">04</span>
+                  <span class="step-text">
+                    <strong>Cleared for delivery</strong>
+                    <span>Admin approves → driver delivers</span>
+                  </span>
+                </button>
+              </div>
+
+              <div class="ticket-note" id="ticket-note">
+                Donor submits medicine name, strength, expiry date, city, plus required front &amp; back pack photos.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>
+          Factory-Sealed Only <span class="marquee-sep">✦</span>
+          Two-Stage Admin Verification <span class="marquee-sep">✦</span>
+          Driver Pickup Photo Check <span class="marquee-sep">✦</span>
+          Role-Based Access Control <span class="marquee-sep">✦</span>
+          Live Availability Dashboard <span class="marquee-sep">✦</span>
+        </span>
+        <span>
+          Factory-Sealed Only <span class="marquee-sep">✦</span>
+          Two-Stage Admin Verification <span class="marquee-sep">✦</span>
+          Driver Pickup Photo Check <span class="marquee-sep">✦</span>
+          Role-Based Access Control <span class="marquee-sep">✦</span>
+          Live Availability Dashboard <span class="marquee-sep">✦</span>
+        </span>
+      </div>
+    </div>
+
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">01 / The Loop</span>
+          <h2 class="section-title">Four steps from spare pack to safe delivery.</h2>
+          <p class="section-desc">
+            Every medicine pack passes through two independent human reviews before
+            it ever reaches a buyer's door.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="story-card reveal">
+            <span class="story-num">01</span>
+            <span class="story-pill">Donate</span>
+            <h3>List sealed medicine</h3>
+            <p>
+              Donors enter the medicine name, strength, quantity, expiry date, and
+              city, and attach required front and back pack photos.
+            </p>
+          </article>
+
+          <article class="story-card reveal">
+            <span class="story-num">02</span>
+            <span class="story-pill">Review #1</span>
+            <h3>Admin verifies listing</h3>
+            <p>
+              An admin inspects the photos against a 3-point checklist: future
+              expiry, intact factory seal, and authentic packaging.
+            </p>
+          </article>
+
+          <article class="story-card reveal">
+            <span class="story-num">03</span>
+            <span class="story-pill">Buy</span>
+            <h3>Approved packs go live</h3>
+            <p>
+              Only approved listings appear on the Buy page. Buyers search by
+              medicine or city and track status in My Orders.
+            </p>
+          </article>
+
+          <article class="story-card reveal">
+            <span class="story-num">04</span>
+            <span class="story-pill">Review #2</span>
+            <h3>Driver pickup &amp; delivery</h3>
+            <p>
+              At pickup, the driver uploads new front and back photos. Delivery
+              stays locked until an admin compares them and approves.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="roles">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">02 / Role-Based Access</span>
+          <h2 class="section-title">One platform, four clear roles.</h2>
+          <p class="section-desc">
+            Click a role below to inspect what it sees, what it can do, and the
+            built-in demo credentials included in the app.
+          </p>
+        </div>
+
+        <div class="role-tabs reveal" role="tablist" aria-label="MedLoop user roles">
+          <button class="role-tab active" type="button" role="tab" aria-selected="true" data-role="user">
+            Donor &amp; Buyer
+          </button>
+          <button class="role-tab" type="button" role="tab" aria-selected="false" data-role="driver">
+            Driver
+          </button>
+          <button class="role-tab" type="button" role="tab" aria-selected="false" data-role="admin">
+            Admin
+          </button>
+          <button class="role-tab" type="button" role="tab" aria-selected="false" data-role="master_admin">
+            Master Admin
+          </button>
+        </div>
+
+        <div class="role-panel reveal" role="tabpanel">
+          <div>
+            <span class="role-badge" id="role-badge">Default Role · Donor &amp; Buyer</span>
+            <h3 id="role-title">Donate unused packs or buy approved medicine.</h3>
+            <p id="role-desc">
+              One account covers both sides of the loop—no separate donor and buyer signups needed.
+            </p>
+            <ul class="role-list" id="role-list">
+              <li>Submit sealed, in-date medicine with front, back, and optional extra photos</li>
+              <li>Browse and purchase admin-approved listings filtered by medicine or city</li>
+              <li>Track donation review status, rejection notes, and delivery progress in My Orders</li>
+              <li>Apply to become an Admin as an Individual or Organization</li>
+            </ul>
+          </div>
+
+          <aside class="role-meta-box">
+            <h4>Demo Account</h4>
+            <div class="cred-row" id="role-creds">user@medloop.org / user123</div>
+            <h4>Accessible Pages</h4>
+            <div class="role-pages" id="role-pages">
+              <span class="page-chip">Donate</span>
+              <span class="page-chip">Buy</span>
+              <span class="page-chip">My Orders</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">03 / Under the Hood</span>
+          <h2 class="section-title">Designed for trust, built to ship fast.</h2>
+        </div>
+
+        <div class="bento">
+          <article class="bento-card bento-7 bento-accent-blue reveal">
+            <span class="bento-tag">Double-Check Safety</span>
+            <h3>Side-by-side listing &amp; pickup photo comparison</h3>
+            <p>
+              Admins never approve blindly. For every order, the review queue
+              places the driver's pickup photos alongside the original approved
+              listing photos so mismatches can be held immediately.
+            </p>
+          </article>
+
+          <article class="bento-card bento-5 bento-accent-butter reveal">
+            <span class="bento-tag">Analytics</span>
+            <h3>Availability Dashboard</h3>
+            <p>
+              Interactive Plotly charts summarize approved listings, available
+              units, pending reviews, and completed deliveries across cities.
+            </p>
+          </article>
+
+          <article class="bento-card bento-6 reveal">
+            <span class="bento-tag">Security</span>
+            <h3>Bcrypt hashing &amp; strict page guards</h3>
+            <p>
+              Passwords are salted and hashed with bcrypt. Every private page
+              enforces role-based guards and refreshes roles directly from SQLite.
+            </p>
+          </article>
+
+          <article class="bento-card bento-6 reveal">
+            <span class="bento-tag">Governance</span>
+            <h3>Admin application workflow</h3>
+            <p>
+              Individuals and organizations can apply for reviewer access right
+              from the Donate page; Master Admin approves, denies, or appoints by email.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="quickstart">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">04 / Quick Start</span>
+          <h2 class="section-title">Clone and run it in 30 seconds.</h2>
+          <p class="section-desc">
+            MedLoop initializes its SQLite database and starter demo accounts
+            automatically on first launch.
+          </p>
+        </div>
+
+        <div class="quickstart-grid">
+          <div class="terminal reveal">
+            <div class="terminal-top">
+              <span>bash · local setup</span>
+              <button class="copy-btn" type="button" id="copy-quickstart">Copy</button>
+            </div>
+            <pre id="quickstart-code"><code><span class="cmd-comment"># 1. Clone the repository</span>
+git clone https://github.com/Secretscythe/medicine-waste-reduction.git
+cd medicine-waste-reduction
+
+<span class="cmd-comment"># 2. Install dependencies</span>
+pip install -r requirements.txt
+
+<span class="cmd-comment"># 3. Launch the Streamlit app</span>
+streamlit run app.py</code></pre>
+          </div>
+
+          <div class="stack-card reveal">
+            <h3>Tech Stack</h3>
+            <div class="stack-pills">
+              <span class="stack-pill">Python 3</span>
+              <span class="stack-pill">Streamlit</span>
+              <span class="stack-pill">SQLite</span>
+              <span class="stack-pill">bcrypt</span>
+              <span class="stack-pill">Pandas</span>
+              <span class="stack-pill">Plotly</span>
+              <span class="stack-pill">Pillow</span>
+            </div>
+            <p class="section-desc" style="font-size: 0.94rem; margin-bottom: 18px;">
+              Ready for GitHub Pages right from the repository root—no Node build
+              step or bundler required.
+            </p>
+            <a
+              class="btn btn-primary"
+              href="https://github.com/Secretscythe/medicine-waste-reduction"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="width: 100%;"
+            >
+              Star on GitHub ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <a class="brand" href="#">
+          <img class="brand-logo" src="./logo_mark.svg" alt="MedLoop logo" />
+          <span>
+            <span class="brand-name" style="color: #FBF9F4;">MedLoop</span>
+            <span class="brand-sub" style="color: #96B5D8;">medicine-waste-reduction</span>
+          </span>
+        </a>
+
+        <div class="footer-links">
+          <a href="https://github.com/Secretscythe/medicine-waste-reduction" target="_blank" rel="noopener noreferrer">Repository</a>
+          <a href="https://github.com/Secretscythe/medicine-waste-reduction/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#quickstart">Quick Start</a>
+        </div>
+      </div>
+
+      <p class="footer-disclaimer">
+        Disclaimer: Medicine Waste Reduction (MedLoop) is a prototype software project
+        and does not provide medical advice or guarantee that any medicine suits any
+        person. Every pack is reviewed by an admin before listing and again at pickup.
+      </p>
+    </div>
+  </footer>
+
+  <script src="./script.js"></script>
+</body>
+</html>
