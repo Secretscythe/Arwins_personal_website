@@ -21,51 +21,89 @@
   const page = document.getElementById("page");
   const introSection = document.getElementById("intro");
   const gallerySection = document.getElementById("gallery");
+  const contactSection = document.getElementById("contact");
   const wall = document.getElementById("wall");
   const modal = document.getElementById("project-modal");
   const modalBody = document.getElementById("modal-body");
 
   const navAbout = document.getElementById("nav-about");
   const navGallery = document.getElementById("nav-gallery");
+  const navContact = document.getElementById("nav-contact");
   const brandBtn = document.getElementById("nav-brand");
   const scrollHint = document.getElementById("scroll-hint");
   const enterGalleryBtn = document.getElementById("enter-gallery-btn");
   const backToIntroBtn = document.getElementById("back-to-intro");
+  const goToContactBtn = document.getElementById("go-to-contact");
+  const contactBackTopBtn = document.getElementById("contact-back-top");
+  const copyEmailBtn = document.getElementById("copy-email-btn");
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const prefersReducedMotion = () => reducedMotionQuery.matches;
 
-  // Smooth section navigation (Intro <-> Gallery)
+  // Smooth section navigation (Intro <-> Gallery <-> Contact)
   function goToIntro() {
     introSection.scrollIntoView({
       behavior: prefersReducedMotion() ? "auto" : "smooth",
     });
-    updateNavState(false);
+    updateNavState("intro");
   }
 
   function goToGallery() {
     gallerySection.scrollIntoView({
       behavior: prefersReducedMotion() ? "auto" : "smooth",
     });
-    updateNavState(true);
+    updateNavState("gallery");
     setTimeout(() => wall.focus({ preventScroll: true }), 250);
   }
 
-  function updateNavState(inGallery) {
-    navAbout.setAttribute("aria-current", inGallery ? "false" : "true");
-    navGallery.setAttribute("aria-current", inGallery ? "true" : "false");
+  function goToContact() {
+    contactSection.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+    updateNavState("contact");
+  }
+
+  function updateNavState(active) {
+    navAbout.setAttribute("aria-current", active === "intro" ? "true" : "false");
+    navGallery.setAttribute("aria-current", active === "gallery" ? "true" : "false");
+    navContact.setAttribute("aria-current", active === "contact" ? "true" : "false");
   }
 
   brandBtn.addEventListener("click", goToIntro);
   navAbout.addEventListener("click", goToIntro);
   navGallery.addEventListener("click", goToGallery);
+  navContact.addEventListener("click", goToContact);
   scrollHint.addEventListener("click", goToGallery);
   enterGalleryBtn.addEventListener("click", goToGallery);
   backToIntroBtn.addEventListener("click", goToIntro);
+  goToContactBtn.addEventListener("click", goToContact);
+  contactBackTopBtn.addEventListener("click", goToIntro);
+
+  if (copyEmailBtn) {
+    copyEmailBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("arwin.racha@gmail.com");
+        copyEmailBtn.textContent = "Copied";
+        setTimeout(() => {
+          copyEmailBtn.textContent = "Copy";
+        }, 1600);
+      } catch {
+        copyEmailBtn.textContent = "arwin.racha@gmail.com";
+      }
+    });
+  }
 
   page.addEventListener("scroll", () => {
-    const inGallery = page.scrollTop >= gallerySection.offsetTop * 0.5;
-    updateNavState(inGallery);
+    const top = page.scrollTop;
+    const galTop = gallerySection.offsetTop;
+    const conTop = contactSection.offsetTop;
+    if (top >= conTop - gallerySection.offsetHeight * 0.45) {
+      updateNavState("contact");
+    } else if (top >= galTop * 0.5) {
+      updateNavState("gallery");
+    } else {
+      updateNavState("intro");
+    }
   });
 
   // Warm editorial placeholder SVG generator (strictly within palette: no pure white/black)
@@ -266,31 +304,43 @@
   window.addEventListener("pointerup", releasePointer);
   window.addEventListener("pointercancel", releasePointer);
 
-  // Wheel pans the gallery once snapped into view; scrolling back up returns to Intro
+  // Wheel pans the gallery once snapped into view; scrolling up returns to Intro,
+  // scrolling down past the gallery depth moves smoothly to Contact
   let wheelDepth = 0;
-  const MAX_WHEEL_DEPTH = 480;
-  let returningToIntro = false;
+  const MAX_WHEEL_DEPTH = 360;
+  let sectionLock = false;
+
+  function lockTransition() {
+    sectionLock = true;
+    setTimeout(() => {
+      sectionLock = false;
+    }, 550);
+  }
 
   wall.addEventListener(
     "wheel",
     (e) => {
-      const inGallery = page.scrollTop >= gallerySection.offsetTop - 8;
-      if (!inGallery || returningToIntro) return;
+      const galTop = gallerySection.offsetTop;
+      const inGallery =
+        page.scrollTop >= galTop - 8 &&
+        page.scrollTop <= galTop + 8;
+      if (!inGallery || sectionLock) return;
 
-      const isVerticalUp = e.deltaY < 0 && Math.abs(e.deltaY) >= Math.abs(e.deltaX);
+      const mostlyVertical = Math.abs(e.deltaY) >= Math.abs(e.deltaX);
 
-      if (isVerticalUp) {
+      if (mostlyVertical && e.deltaY < 0) {
         if (wheelDepth <= 0) {
-          // Return smoothly to the starting Intro page
-          returningToIntro = true;
+          lockTransition();
           goToIntro();
-          setTimeout(() => {
-            returningToIntro = false;
-          }, 550);
           return;
         }
         wheelDepth = Math.max(0, wheelDepth + e.deltaY);
-      } else if (e.deltaY > 0) {
+      } else if (mostlyVertical && e.deltaY > 0) {
+        if (wheelDepth >= MAX_WHEEL_DEPTH) {
+          lockTransition();
+          goToContact();
+          return;
+        }
         wheelDepth = Math.min(MAX_WHEEL_DEPTH, wheelDepth + e.deltaY);
       }
 
@@ -300,10 +350,15 @@
     { passive: false }
   );
 
-  // Reset wheelDepth whenever user leaves gallery back to Intro
+  // Sync wheelDepth when entering gallery from Intro (0) or from Contact (MAX_WHEEL_DEPTH)
   page.addEventListener("scroll", () => {
-    if (page.scrollTop < gallerySection.offsetTop * 0.5) {
+    const top = page.scrollTop;
+    const galTop = gallerySection.offsetTop;
+    const conTop = contactSection.offsetTop;
+    if (top < galTop * 0.5) {
       wheelDepth = 0;
+    } else if (top > (galTop + conTop) * 0.5) {
+      wheelDepth = MAX_WHEEL_DEPTH;
     }
   });
 

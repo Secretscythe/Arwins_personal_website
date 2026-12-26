@@ -24,7 +24,7 @@
     <div class="nav-links">
       <button class="nav-link" type="button" id="nav-about" aria-current="true">About</button>
       <button class="nav-link" type="button" id="nav-gallery" aria-current="false">Gallery</button>
-      <a class="nav-link" href="mailto:arwin.racha@gmail.com">Contact</a>
+      <button class="nav-link" type="button" id="nav-contact" aria-current="false">Contact</button>
     </div>
   </nav>
 
@@ -93,11 +93,75 @@
       <div class="gallery-bar">
         <div class="gallery-bar-info">
           <span class="credit-line">Infinite Gallery</span>
-          <span>Drag, scroll, or use arrow keys · Tap a tile</span>
+          <span>Drag or arrow keys · Scroll up/down to leave</span>
         </div>
         <div class="gallery-bar-actions">
-          <button class="pill-btn" type="button" id="back-to-intro">↑ Back to Intro</button>
+          <button class="pill-btn" type="button" id="back-to-intro">↑ Intro</button>
+          <button class="pill-btn pill-btn-ghost" type="button" id="go-to-contact">↓ Contact</button>
         </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: CONTACT (Full Screen) -->
+    <section id="contact" aria-label="Contact information">
+      <div class="contact-stage">
+        <div class="contact-header">
+          <span class="credit-line">Get In Touch</span>
+          <h2 class="contact-heading">Contact</h2>
+          <p class="contact-sub">
+            Want to collaborate on a project, talk Arduino and Python, or just
+            say hello? Reach out anytime through email or GitHub.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <article class="fact-box">
+            <span class="fact-label">01 · Email</span>
+            <a class="contact-value" href="mailto:arwin.racha@gmail.com">arwin.racha@gmail.com</a>
+            <div class="contact-card-actions">
+              <a class="pill-btn" href="mailto:arwin.racha@gmail.com">Send Email ↗</a>
+              <button class="pill-btn pill-btn-ghost" type="button" id="copy-email-btn">Copy</button>
+            </div>
+          </article>
+
+          <article class="fact-box">
+            <span class="fact-label">02 · GitHub</span>
+            <a
+              class="contact-value"
+              href="https://github.com/Secretscythe"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              github.com/Secretscythe
+            </a>
+            <div class="contact-card-actions">
+              <a
+                class="pill-btn pill-btn-ghost"
+                href="https://github.com/Secretscythe"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View Profile ↗
+              </a>
+            </div>
+          </article>
+
+          <article class="fact-box">
+            <span class="fact-label">03 · Collaboration</span>
+            <p class="fact-text">
+              Open to student builds, hackathons, hardware experiments, and
+              open-source projects.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <div class="intro-footer">
+        <span class="credit-line">Built by Arwin · 2026</span>
+        <button class="scroll-hint" type="button" id="contact-back-top" aria-label="Back to top">
+          <span>Back to Top</span>
+          <span aria-hidden="true">↑</span>
+        </button>
       </div>
     </section>
   </div>

@@ -434,6 +434,86 @@ button {
 }
 
 /* ==========================================================================
+   PAGE 3: CONTACT (Full Screen)
+   ========================================================================== */
+#contact {
+  position: relative;
+  min-height: 100vh;
+  height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: calc(var(--nav-h) + clamp(24px, 4vh, 52px)) clamp(20px, 5vw, 64px) clamp(22px, 3vh, 36px);
+  border-top: 1px dashed var(--divider);
+  background: var(--bg);
+}
+
+.contact-stage {
+  max-width: 980px;
+  width: 100%;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(28px, 4vh, 44px);
+}
+
+.contact-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.contact-heading {
+  margin: 0;
+  font-size: clamp(1.65rem, 3vw, 2.4rem);
+  letter-spacing: 0.08em;
+  color: rgba(255, 237, 215, 0.88);
+}
+
+.contact-sub {
+  margin: 0;
+  font-size: clamp(0.98rem, 1.4vw, 1.08rem);
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--text-muted);
+  max-width: 50ch;
+}
+
+.contact-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.contact-value {
+  font-size: 0.96rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--text);
+  word-break: break-word;
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: var(--divider);
+  text-underline-offset: 4px;
+}
+
+.contact-value:hover {
+  text-decoration-color: var(--text);
+}
+
+.contact-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+/* ==========================================================================
    Project Detail Modal (<dialog>) — zero drop shadows
    ========================================================================== */
 dialog {
@@ -503,21 +583,25 @@ dialog::backdrop {
    Responsive (Phones & Narrow Screens)
    ========================================================================== */
 @media (max-width: 860px) {
-  #intro {
+  #intro,
+  #contact {
     height: auto;
     min-height: 100dvh;
     padding-top: calc(var(--nav-h) + 28px);
   }
 
-  .intro-stage {
+  .intro-stage,
+  .contact-stage {
     gap: 24px;
   }
 
-  .intro-bio {
+  .intro-bio,
+  .contact-sub {
     font-size: 0.94rem;
   }
 
-  .facts-grid {
+  .facts-grid,
+  .contact-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
