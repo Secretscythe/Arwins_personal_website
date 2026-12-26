@@ -1,22 +1,105 @@
 /* ==========================================================================
-   Three.js WebGL Robotics Hero:
-   - Top-down glossy black liquid tank with custom GLSL interactive ripples
-   - Electric lime (#BFFF00) crest lighting + faint glowing PCB grid beneath
-   - Detailed 3D Arduino board rising gently out of the liquid with black
-     liquid droplets dripping off it and pulsing lime LEDs
+   Three.js WebGL Liquid Robotics Hero
+   Strict 3-color palette: #050505 (black), #F2F2EA (off-white), #BFFF00 (lime)
    ========================================================================== */
 
 (function () {
+  // Clearly marked placeholders — replace with your own info anytime
+  const CONFIG = {
+    name: "ARWIN", // [PLACEHOLDER: your name]
+    intro: "[One-line intro: robotics maker, Python developer, and Arduino builder.]",
+    contactEmail: "arwin.racha@gmail.com", // [PLACEHOLDER: your email]
+  };
+
   const hero = document.getElementById("hero");
   const canvas = document.getElementById("webgl-canvas");
-  if (!hero || !canvas) return;
+  const introEl = document.getElementById("hero-intro");
+  const contactLink = document.getElementById("nav-contact");
+
+  if (introEl) introEl.textContent = CONFIG.intro;
+  if (contactLink) contactLink.setAttribute("href", `mailto:${CONFIG.contactEmail}`);
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isPhone = window.innerWidth <= 768;
 
-  if (typeof window.THREE === "undefined") {
-    hero.classList.add("no-webgl");
-    window.triggerLiquidRipple = () => {};
+  // ------------------------------------------------------------------------
+  // 1. Pixel-Tile Lettering (5x7 glowing #BFFF00 squares)
+  // ------------------------------------------------------------------------
+  const FONT_5X7 = {
+    A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+    B: ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+    C: ["01111", "10000", "10000", "10000", "10000", "10000", "01111"],
+    D: ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
+    E: ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+    F: ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
+    G: ["01111", "10000", "10000", "10111", "10001", "10001", "01110"],
+    H: ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
+    I: ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
+    J: ["00111", "00010", "00010", "00010", "10010", "10010", "01100"],
+    K: ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+    L: ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+    M: ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
+    N: ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+    O: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+    P: ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+    Q: ["01110", "10001", "10001", "10001", "10101", "10010", "01101"],
+    R: ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+    S: ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+    T: ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+    U: ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+    V: ["10001", "10001", "10001", "10001", "10001", "01010", "00100"],
+    W: ["10001", "10001", "10001", "10101", "10101", "11011", "10001"],
+    X: ["10001", "10001", "01010", "00100", "01010", "10001", "10001"],
+    Y: ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
+    Z: ["11111", "00001", "00010", "00100", "01000", "10000", "11111"],
+    " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
+  };
+
+  const pixelNameEl = document.getElementById("pixel-name");
+  const letterEls = [];
+
+  if (pixelNameEl) {
+    pixelNameEl.setAttribute("aria-label", CONFIG.name);
+    for (const ch of CONFIG.name.toUpperCase()) {
+      const grid = FONT_5X7[ch] || FONT_5X7[" "];
+      const lEl = document.createElement("div");
+      lEl.className = "pixel-letter";
+      lEl.setAttribute("aria-hidden", "true");
+      for (const row of grid) {
+        for (let i = 0; i < row.length; i++) {
+          const cell = document.createElement("span");
+          cell.className = row[i] === "1" ? "pixel-cell on" : "pixel-cell";
+          lEl.appendChild(cell);
+        }
+      }
+      pixelNameEl.appendChild(lEl);
+      letterEls.push(lEl);
+    }
+  }
+
+  // Per-letter subtle ripple wave distortion (stays completely readable)
+  let distortTimer = null;
+  function rippleDistortLetters(nx, ny, strength) {
+    if (reducedMotion || !letterEls.length) return;
+    letterEls.forEach((el, idx) => {
+      const phase = idx * 0.65 + nx * 4.0;
+      const dy = Math.sin(phase) * 3.8 * strength;
+      const skew = Math.cos(phase) * 2.2 * strength;
+      el.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) skewX(${skew.toFixed(1)}deg)`;
+    });
+    clearTimeout(distortTimer);
+    distortTimer = setTimeout(() => {
+      letterEls.forEach((el) => {
+        el.style.transform = "translate3d(0, 0, 0) skewX(0deg)";
+      });
+    }, 220);
+  }
+
+  // ------------------------------------------------------------------------
+  // 2. Three.js WebGL Setup + Static Fallback
+  // ------------------------------------------------------------------------
+  if (!hero || !canvas || typeof window.THREE === "undefined") {
+    if (hero) hero.classList.add("no-webgl");
     return;
   }
 
@@ -30,7 +113,6 @@
     });
   } catch {
     hero.classList.add("no-webgl");
-    window.triggerLiquidRipple = () => {};
     return;
   }
 
@@ -41,60 +123,59 @@
 
   const scene = new THREE.Scene();
 
-  // Slightly angled top-down camera looking into the shallow tank
+  // Top-down perspective camera into the shallow black-liquid tank
   const camera = new THREE.PerspectiveCamera(
-    42,
+    40,
     (hero.clientWidth || 1) / (hero.clientHeight || 1),
     0.1,
     60
   );
-  camera.position.set(0, 8.6, 2.35);
+  camera.position.set(0, 8.8, 2.2);
   camera.lookAt(0, 0.25, 0);
 
-  // Subtle studio lighting for the 3D Arduino board (lime + cool white rim only)
-  const ambient = new THREE.AmbientLight(0x1b1e16, 1.3);
-  scene.add(ambient);
+  // Strict 3-color lighting: off-white (#F2F2EA) + electric lime (#BFFF00)
+  scene.add(new THREE.AmbientLight(0xf2f2ea, 0.22));
 
-  const keyLight = new THREE.DirectionalLight(0xf4f7ec, 1.6);
-  keyLight.position.set(4, 9, 5);
+  const keyLight = new THREE.DirectionalLight(0xf2f2ea, 1.55);
+  keyLight.position.set(3.5, 9.5, 4.5);
   scene.add(keyLight);
 
-  const limeRim = new THREE.PointLight(0xbfff00, 3.4, 16, 1.6);
-  limeRim.position.set(-3.2, 3.2, -2.0);
-  scene.add(limeRim);
+  const rimLight = new THREE.PointLight(0xbfff00, 3.8, 16, 1.6);
+  rimLight.position.set(-3.0, 3.0, -2.2);
+  scene.add(rimLight);
 
-  const limeUnder = new THREE.PointLight(0xbfff00, 2.2, 10, 1.8);
-  limeUnder.position.set(0, 0.6, 0.4);
-  scene.add(limeUnder);
+  const underGlow = new THREE.PointLight(0xbfff00, 2.4, 10, 1.8);
+  underGlow.position.set(0, 0.55, 0.35);
+  scene.add(underGlow);
 
   // ------------------------------------------------------------------------
-  // Interactive Ripple Ring Buffer (passed into GLSL liquid shader)
+  // 3. Ripple Ring Buffer & Custom GLSL Glossy Black Liquid Tank
   // ------------------------------------------------------------------------
   const MAX_RIPPLES = isPhone ? 10 : 18;
   const rippleData = [];
   for (let i = 0; i < MAX_RIPPLES; i++) {
-    rippleData.push(new THREE.Vector4(0, 0, -100, 0)); // xy = uv, z = startTime, w = strength
+    rippleData.push(new THREE.Vector4(0, 0, -100, 0));
   }
-  let rippleIndex = 0;
+  let rippleIdx = 0;
   const clock = new THREE.Clock();
 
-  function addRipple(uvX, uvY, strength = 1.0) {
+  function spawnRipple(uvX, uvY, strength = 1.0) {
     if (reducedMotion) return;
-    const t = clock.getElapsedTime();
-    rippleData[rippleIndex].set(uvX, uvY, t, strength);
-    rippleIndex = (rippleIndex + 1) % MAX_RIPPLES;
+    rippleData[rippleIdx].set(uvX, uvY, clock.getElapsedTime(), strength);
+    rippleIdx = (rippleIdx + 1) % MAX_RIPPLES;
   }
 
-  window.triggerLiquidRipple = (normX, normY, strength = 1.1) => {
-    addRipple(normX, 1.0 - normY, strength);
-    if (typeof window.nudgePixelTitle === "function") {
-      window.nudgePixelTitle(normX, normY, strength);
-    }
-  };
+  // Hovering floating chrome-black nav icons sends a ripple across the liquid
+  document.querySelectorAll(".chrome-btn").forEach((btn) => {
+    btn.addEventListener("mouseenter", () => {
+      const r = btn.getBoundingClientRect();
+      const nx = (r.left + r.width / 2) / window.innerWidth;
+      const ny = (r.top + r.height / 2) / window.innerHeight;
+      spawnRipple(nx, 1.0 - ny, 1.45);
+      rippleDistortLetters(nx, ny, 1.15);
+    });
+  });
 
-  // ------------------------------------------------------------------------
-  // Glossy Black Liquid Tank with Glowing Lime Circuit-Board Grid Beneath
-  // ------------------------------------------------------------------------
   const liquidUniforms = {
     uTime: { value: 0 },
     uReduced: { value: reducedMotion ? 1.0 : 0.0 },
@@ -120,47 +201,42 @@
     varying vec2 vUv;
     varying vec3 vWorldPos;
 
-    // Evaluate liquid height & gradient from ambient waves + interactive ripples
     float waveHeight(vec2 uv) {
       float t = uReduced > 0.5 ? 0.0 : uTime;
       float h = 0.0;
-      // Slow organic tank swells
-      h += sin(uv.x * 13.0 + t * 0.75) * 0.008;
-      h += cos(uv.y * 11.0 - t * 0.62) * 0.008;
-      h += sin((uv.x + uv.y) * 9.0 + t * 0.48) * 0.006;
+      h += sin(uv.x * 12.0 + t * 0.65) * 0.007;
+      h += cos(uv.y * 10.5 - t * 0.55) * 0.007;
+      h += sin((uv.x + uv.y) * 8.5 + t * 0.42) * 0.005;
 
       for (int i = 0; i < ${MAX_RIPPLES}; i++) {
         vec4 rp = uRipples[i];
         float age = t - rp.z;
-        if (age > 0.0 && age < 4.5 && rp.w > 0.0) {
+        if (age > 0.0 && age < 4.6 && rp.w > 0.0) {
           float dist = distance(uv, rp.xy);
-          float radius = age * 0.34;
-          float band = exp(-pow((dist - radius) * 14.0, 2.0));
-          float decay = exp(-age * 1.15) * rp.w;
-          h += sin((dist - radius) * 46.0) * band * decay * 0.045;
+          float radius = age * 0.32;
+          float band = exp(-pow((dist - radius) * 14.5, 2.0));
+          float decay = exp(-age * 1.1) * rp.w;
+          h += sin((dist - radius) * 44.0) * band * decay * 0.048;
         }
       }
       return h;
     }
 
-    // Faint glowing electric-lime PCB circuit grid beneath the liquid
+    // Faint glowing electric-lime PCB grid beneath the liquid
     float circuitGrid(vec2 p) {
       vec2 g = p * 22.0;
       vec2 cell = fract(g);
       vec2 id = floor(g);
 
-      // Major & minor PCB trace lines
-      float lineX = smoothstep(0.04, 0.0, abs(cell.x - 0.5));
-      float lineY = smoothstep(0.04, 0.0, abs(cell.y - 0.5));
-      float grid = max(lineX, lineY) * 0.35;
+      float lx = smoothstep(0.038, 0.0, abs(cell.x - 0.5));
+      float ly = smoothstep(0.038, 0.0, abs(cell.y - 0.5));
+      float grid = max(lx, ly) * 0.34;
 
-      // Occasional glowing PCB vias / solder pads
       float hash = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453);
-      float pad = smoothstep(0.14, 0.06, length(cell - 0.5)) * step(0.76, hash);
+      float viaPad = smoothstep(0.14, 0.055, length(cell - 0.5)) * step(0.77, hash);
 
-      // Subtle animated signal pulse along traces
-      float pulse = 0.65 + 0.35 * sin(uTime * 1.4 + id.x * 0.7 + id.y * 0.5);
-      return (grid + pad * 0.9) * pulse;
+      float pulse = 0.65 + 0.35 * sin(uTime * 1.2 + id.x * 0.6 + id.y * 0.5);
+      return (grid + viaPad * 0.95) * pulse;
     }
 
     void main() {
@@ -172,38 +248,39 @@
       vec3 normal = normalize(vec3((hC - hX) * 28.0, 1.0, (hC - hY) * 28.0));
       vec3 viewDir = normalize(cameraPosition - vWorldPos);
 
-      // Refracted PCB grid beneath the glossy black oil
-      vec2 refrUv = vUv + normal.xz * 0.025;
+      vec2 refrUv = vUv + normal.xz * 0.026;
       float pcb = circuitGrid(refrUv);
-      float radialFade = 1.0 - smoothstep(0.18, 0.62, length(vUv - 0.5));
+      float centerGlow = 1.0 - smoothstep(0.15, 0.64, length(vUv - 0.5));
 
-      vec3 lime = vec3(0.749, 1.0, 0.0); // #BFFF00
-      vec3 baseBlack = vec3(0.02, 0.022, 0.018);
+      // Strict 3-color blends: #050505, #F2F2EA, #BFFF00
+      vec3 black = vec3(0.02, 0.02, 0.02);
+      vec3 offwhite = vec3(0.949, 0.949, 0.918);
+      vec3 lime = vec3(0.749, 1.0, 0.0);
 
-      // Sharp glossy specular reflection
-      vec3 lightDir1 = normalize(vec3(0.45, 0.85, 0.35));
-      vec3 halfVec1 = normalize(lightDir1 + viewDir);
-      float specSharp = pow(max(dot(normal, halfVec1), 0.0), 110.0);
+      // Sharp off-white glossy reflection
+      vec3 lDir = normalize(vec3(0.42, 0.88, 0.34));
+      vec3 hVec = normalize(lDir + viewDir);
+      float spec = pow(max(dot(normal, hVec), 0.0), 120.0);
 
-      // Electric lime light tracing the wave crests
+      // Electric lime tracing the wave crests + soft bloom falloff
       float slope = length(normal.xz);
-      float crest = smoothstep(0.08, 0.42, slope) + smoothstep(0.012, 0.038, hC);
+      float crest = smoothstep(0.07, 0.40, slope) + smoothstep(0.011, 0.036, hC);
+      float softBloom = smoothstep(0.02, 0.28, slope) * 0.25;
       float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 3.0);
 
-      vec3 col = baseBlack;
-      col += lime * pcb * (0.11 + 0.14 * radialFade);
-      col += vec3(0.85, 0.92, 0.78) * specSharp * 0.75;
-      col += lime * crest * (0.48 + 0.5 * fresnel);
+      vec3 col = black;
+      col += lime * pcb * (0.09 + 0.13 * centerGlow);
+      col += offwhite * spec * 0.72;
+      col += lime * (crest * (0.5 + 0.45 * fresnel) + softBloom);
 
-      // Soft dark vignette at tank edges
-      float vig = smoothstep(0.82, 0.25, length(vUv - 0.5));
+      float vig = smoothstep(0.84, 0.24, length(vUv - 0.5));
       col *= (0.42 + 0.58 * vig);
 
       gl_FragColor = vec4(col, 1.0);
     }
   `;
 
-  const liquidPlane = new THREE.Mesh(
+  const liquidMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(18, 12, 1, 1),
     new THREE.ShaderMaterial({
       uniforms: liquidUniforms,
@@ -211,235 +288,247 @@
       fragmentShader: liquidFrag,
     })
   );
-  liquidPlane.rotation.x = -Math.PI / 2;
-  liquidPlane.position.y = 0;
-  scene.add(liquidPlane);
+  liquidMesh.rotation.x = -Math.PI / 2;
+  scene.add(liquidMesh);
 
   // ------------------------------------------------------------------------
-  // Detailed 3D Arduino Board Centerpiece Rising Out of the Liquid
+  // 4. Detailed 3D Arduino Board Centerpiece with Soft Bloom Lime LEDs
   // ------------------------------------------------------------------------
-  const arduinoGroup = new THREE.Group();
-  scene.add(arduinoGroup);
+  function makeGlowTexture() {
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext("2d");
+    const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+    g.addColorStop(0, "rgba(191, 255, 0, 0.95)");
+    g.addColorStop(0.35, "rgba(191, 255, 0, 0.35)");
+    g.addColorStop(1, "rgba(191, 255, 0, 0.0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  }
+  const glowTex = makeGlowTexture();
+
+  const arduino = new THREE.Group();
+  scene.add(arduino);
 
   const pcbMat = new THREE.MeshStandardMaterial({
-    color: 0x0d100a,
-    roughness: 0.38,
-    metalness: 0.25,
+    color: 0x0b0b0a,
+    roughness: 0.36,
+    metalness: 0.28,
   });
   const chromeMat = new THREE.MeshStandardMaterial({
-    color: 0xd0d4cc,
-    roughness: 0.16,
+    color: 0xf2f2ea,
+    roughness: 0.14,
     metalness: 0.95,
   });
   const darkMetalMat = new THREE.MeshStandardMaterial({
-    color: 0x161814,
+    color: 0x151513,
     roughness: 0.22,
     metalness: 0.85,
   });
-  const limeTraceMat = new THREE.MeshBasicMaterial({ color: 0xbfff00 });
+  const limeMat = new THREE.MeshBasicMaterial({ color: 0xbfff00 });
 
-  // Main PCB board
-  const pcb = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 2.25), pcbMat);
-  arduinoGroup.add(pcb);
+  // Main PCB
+  arduino.add(new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.12, 2.3), pcbMat));
 
-  // Glowing lime edge trace around PCB perimeter
-  const edgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(3.22, 0.13, 2.27));
+  // Glowing lime perimeter silkscreen
   const edgeLine = new THREE.LineSegments(
-    edgeGeo,
-    new THREE.LineBasicMaterial({ color: 0xbfff00, transparent: true, opacity: 0.55 })
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(3.32, 0.13, 2.32)),
+    new THREE.LineBasicMaterial({ color: 0xbfff00, transparent: true, opacity: 0.6 })
   );
-  arduinoGroup.add(edgeLine);
+  arduino.add(edgeLine);
 
-  // Silver USB-B connector (left top)
-  const usb = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.44, 0.52), chromeMat);
-  usb.position.set(-1.35, 0.28, -0.58);
-  arduinoGroup.add(usb);
+  // Silver USB-B port
+  const usb = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.46, 0.54), chromeMat);
+  usb.position.set(-1.38, 0.29, -0.6);
+  arduino.add(usb);
 
-  // Black DC barrel power jack (left bottom)
-  const jack = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.42), darkMetalMat);
-  jack.position.set(-1.38, 0.27, 0.65);
-  arduinoGroup.add(jack);
+  // Black DC barrel power jack
+  const jack = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.44, 0.44), darkMetalMat);
+  jack.position.set(-1.42, 0.28, 0.66);
+  arduino.add(jack);
 
-  // ATmega328P DIP microcontroller IC (center-right)
-  const mcu = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.18, 0.42), darkMetalMat);
-  mcu.position.set(0.35, 0.15, 0.34);
-  arduinoGroup.add(mcu);
+  // ATmega328P DIP IC + metallic pins
+  const mcu = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.18, 0.44), darkMetalMat);
+  mcu.position.set(0.36, 0.15, 0.35);
+  arduino.add(mcu);
 
-  // Metallic IC pins along both sides of the MCU
   const pinGeo = new THREE.BoxGeometry(0.04, 0.1, 0.08);
   for (let i = 0; i < 12; i++) {
     const px = -0.25 + i * 0.11;
     const p1 = new THREE.Mesh(pinGeo, chromeMat);
     p1.position.set(px, 0.11, 0.12);
     const p2 = new THREE.Mesh(pinGeo, chromeMat);
-    p2.position.set(px, 0.11, 0.56);
-    arduinoGroup.add(p1, p2);
+    p2.position.set(px, 0.11, 0.58);
+    arduino.add(p1, p2);
   }
 
-  // Top & bottom female pin headers
-  const headerTop = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.24, 0.16), darkMetalMat);
-  headerTop.position.set(0.28, 0.18, -0.96);
-  const headerBot = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.24, 0.16), darkMetalMat);
-  headerBot.position.set(0.42, 0.18, 0.96);
-  arduinoGroup.add(headerTop, headerBot);
+  // Pin headers (digital & analog)
+  const headerTop = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.24, 0.16), darkMetalMat);
+  headerTop.position.set(0.3, 0.18, -0.98);
+  const headerBot = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.24, 0.16), darkMetalMat);
+  headerBot.position.set(0.44, 0.18, 0.98);
+  arduino.add(headerTop, headerBot);
 
-  // Crystal oscillator + tactile reset button
-  const crystal = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.28, 12), chromeMat);
+  // Crystal oscillator + voltage regulator + reset button
+  const crystal = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.3, 12), chromeMat);
   crystal.rotation.z = Math.PI / 2;
-  crystal.position.set(-0.55, 0.14, 0.25);
-  arduinoGroup.add(crystal);
+  crystal.position.set(-0.56, 0.14, 0.26);
+  arduino.add(crystal);
 
-  const resetBase = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.22), chromeMat);
-  resetBase.position.set(-1.2, 0.12, -0.95);
-  const resetCap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.1, 12), limeTraceMat);
-  resetCap.position.set(-1.2, 0.2, -0.95);
-  arduinoGroup.add(resetBase, resetCap);
+  const cap1 = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.26, 14), chromeMat);
+  cap1.position.set(-0.88, 0.19, 0.62);
+  const cap2 = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.26, 14), chromeMat);
+  cap2.position.set(-0.6, 0.19, 0.72);
+  arduino.add(cap1, cap2);
 
-  // Fine glowing lime traces on top of PCB
-  const traceSpecs = [
-    [0.9, 0.015, 0.03, -0.1, 0.068, -0.35],
-    [1.1, 0.015, 0.03, 0.2, 0.068, -0.58],
-    [0.03, 0.015, 0.72, -0.52, 0.068, -0.1],
-    [0.03, 0.015, 0.65, 1.18, 0.068, 0.05],
+  const resetBase = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.24), chromeMat);
+  resetBase.position.set(-1.22, 0.12, -0.96);
+  const resetCap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.1, 12), limeMat);
+  resetCap.position.set(-1.22, 0.2, -0.96);
+  arduino.add(resetBase, resetCap);
+
+  // Fine glowing lime traces
+  const traces = [
+    [0.95, 0.015, 0.03, -0.1, 0.068, -0.36],
+    [1.15, 0.015, 0.03, 0.22, 0.068, -0.6],
+    [0.03, 0.015, 0.74, -0.52, 0.068, -0.1],
+    [0.03, 0.015, 0.68, 1.22, 0.068, 0.06],
   ];
-  for (const [w, h, d, tx, ty, tz] of traceSpecs) {
-    const tr = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), limeTraceMat);
+  for (const [w, h, d, tx, ty, tz] of traces) {
+    const tr = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), limeMat);
     tr.position.set(tx, ty, tz);
-    arduinoGroup.add(tr);
+    arduino.add(tr);
   }
 
-  // Pulsing Electric Lime LEDs (ON, TX, RX, L)
-  const ledMeshes = [];
-  const ledPositions = [
-    [-0.25, 0.11, -0.62],
-    [0.02, 0.11, -0.62],
-    [0.29, 0.11, -0.62],
-    [1.24, 0.11, -0.52],
+  // Pulsing Lime LEDs + additive soft-bloom glow sprites
+  const leds = [];
+  const ledCoords = [
+    [-0.26, 0.11, -0.64],
+    [0.02, 0.11, -0.64],
+    [0.3, 0.11, -0.64],
+    [1.26, 0.11, -0.54],
   ];
-  ledPositions.forEach(([lx, ly, lz], idx) => {
-    const mat = new THREE.MeshBasicMaterial({
+  ledCoords.forEach(([lx, ly, lz], idx) => {
+    const lMat = new THREE.MeshBasicMaterial({ color: 0xbfff00, transparent: true, opacity: 0.9 });
+    const led = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.08), lMat);
+    led.position.set(lx, ly, lz);
+
+    const sMat = new THREE.SpriteMaterial({
+      map: glowTex,
       color: 0xbfff00,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.65,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
     });
-    const led = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.08), mat);
-    led.position.set(lx, ly, lz);
-    arduinoGroup.add(led);
-    ledMeshes.push({ mesh: led, phase: idx * 1.35 });
+    const sprite = new THREE.Sprite(sMat);
+    sprite.scale.set(0.68, 0.68, 1);
+    sprite.position.set(lx, ly + 0.05, lz);
+
+    arduino.add(led, sprite);
+    leds.push({ led, sprite, phase: idx * 1.4 });
   });
 
-  // Initial pose (tilted gently like it's rising from the black liquid)
-  arduinoGroup.rotation.set(0.24, -0.28, 0.12);
-  arduinoGroup.position.set(0, 0.62, -0.2);
+  arduino.rotation.set(0.24, -0.26, 0.12);
+  arduino.position.set(0, 0.62, -0.15);
 
   // ------------------------------------------------------------------------
-  // Glossy Black Liquid Droplets Dripping Off the Arduino Board
+  // 5. Glossy Black Liquid Droplets Dripping Off the Arduino Board
   // ------------------------------------------------------------------------
   const dropMat = new THREE.MeshStandardMaterial({
-    color: 0x070806,
-    roughness: 0.06,
-    metalness: 0.9,
-    emissive: 0x263300,
-    emissiveIntensity: 0.4,
+    color: 0x050505,
+    roughness: 0.05,
+    metalness: 0.92,
+    emissive: 0x1e2900,
+    emissiveIntensity: 0.45,
   });
 
-  const dropCount = isPhone ? 4 : 8;
+  const dropCount = isPhone ? 4 : 9;
   const drops = [];
   const dropGeo = new THREE.SphereGeometry(0.065, 12, 12);
 
   for (let i = 0; i < dropCount; i++) {
     const mesh = new THREE.Mesh(dropGeo, dropMat);
-    mesh.scale.set(0.85, 1.35, 0.85);
-    const sx = (Math.random() - 0.5) * 2.4;
+    mesh.scale.set(0.82, 1.4, 0.82);
+    const sx = (Math.random() - 0.5) * 2.5;
     const sz = (Math.random() - 0.5) * 1.5;
     scene.add(mesh);
     drops.push({
       mesh,
       sx,
       sz,
-      phase: Math.random() * 2.6,
-      speed: 0.55 + Math.random() * 0.35,
+      phase: Math.random() * 2.8,
+      speed: 0.5 + Math.random() * 0.32,
+      lastImpact: -1,
     });
   }
 
   // ------------------------------------------------------------------------
-  // Pointer Interaction (Mouse Move Ripples + Subtle Parallax)
+  // 6. Pointer Ripples & Smooth Animation Loop
   // ------------------------------------------------------------------------
-  let lastPointerRipple = 0;
-  let targetTiltX = 0;
-  let targetTiltZ = 0;
+  let lastRippleTime = 0;
+  let tiltX = 0;
+  let tiltZ = 0;
 
   hero.addEventListener("pointermove", (e) => {
-    const rect = hero.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
+    const r = hero.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width;
+    const ny = (e.clientY - r.top) / r.height;
 
-    targetTiltX = (ny - 0.5) * 0.18;
-    targetTiltZ = -(nx - 0.5) * 0.22;
+    tiltX = (ny - 0.5) * 0.16;
+    tiltZ = -(nx - 0.5) * 0.2;
 
     const now = performance.now();
-    if (!reducedMotion && now - lastPointerRipple > (isPhone ? 120 : 65)) {
-      lastPointerRipple = now;
-      addRipple(nx, 1.0 - ny, 0.85);
-      if (typeof window.nudgePixelTitle === "function") {
-        window.nudgePixelTitle(nx, ny, 0.55);
-      }
+    if (!reducedMotion && now - lastRippleTime > (isPhone ? 120 : 60)) {
+      lastRippleTime = now;
+      spawnRipple(nx, 1.0 - ny, 0.9);
+      rippleDistortLetters(nx, ny, 0.65);
     }
   });
 
-  // Resize handler
-  function onResize() {
+  window.addEventListener("resize", () => {
     const w = hero.clientWidth || window.innerWidth;
     const h = hero.clientHeight || window.innerHeight;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
-  }
-  window.addEventListener("resize", onResize);
-
-  // ------------------------------------------------------------------------
-  // Render Loop (Pauses cleanly when hero is scrolled out of view)
-  // ------------------------------------------------------------------------
-  let heroVisible = true;
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(
-      (entries) => {
-        heroVisible = entries[0].isIntersecting;
-      },
-      { threshold: 0.02 }
-    ).observe(hero);
-  }
+  });
 
   function animate() {
     requestAnimationFrame(animate);
-    if (!heroVisible) return;
-
     const t = clock.getElapsedTime();
     liquidUniforms.uTime.value = t;
 
     if (!reducedMotion) {
-      // Slow rise & hover of the 3D Arduino board out of the tank
-      const rise = 0.56 + Math.sin(t * 0.55) * 0.22;
-      arduinoGroup.position.y = rise;
-      arduinoGroup.rotation.x += (0.24 + targetTiltX + Math.sin(t * 0.42) * 0.05 - arduinoGroup.rotation.x) * 0.05;
-      arduinoGroup.rotation.z += (0.12 + targetTiltZ + Math.cos(t * 0.38) * 0.05 - arduinoGroup.rotation.z) * 0.05;
-      arduinoGroup.rotation.y = -0.28 + Math.sin(t * 0.25) * 0.14;
+      // Slow, smooth rise & gentle hover of the Arduino board
+      arduino.position.y = 0.56 + Math.sin(t * 0.5) * 0.22;
+      arduino.rotation.x += (0.24 + tiltX + Math.sin(t * 0.4) * 0.045 - arduino.rotation.x) * 0.045;
+      arduino.rotation.z += (0.12 + tiltZ + Math.cos(t * 0.35) * 0.045 - arduino.rotation.z) * 0.045;
+      arduino.rotation.y = -0.26 + Math.sin(t * 0.22) * 0.14;
 
-      // Pulse lime LEDs
-      ledMeshes.forEach(({ mesh, phase }) => {
-        mesh.material.opacity = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.8 + phase));
+      // Pulse lime LEDs & soft bloom
+      leds.forEach(({ led, sprite, phase }) => {
+        const v = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.5 + phase));
+        led.material.opacity = v;
+        sprite.material.opacity = v * 0.72;
+        const sc = 0.52 + v * 0.32;
+        sprite.scale.set(sc, sc, 1);
       });
 
-      // Animate black liquid droplets dripping from board into the tank
+      // Animate dripping black liquid droplets
       for (const d of drops) {
         const cycle = (t * d.speed + d.phase) % 1.0;
-        const startY = arduinoGroup.position.y - 0.1;
+        const startY = arduino.position.y - 0.1;
         const y = startY * (1.0 - cycle * cycle);
-        d.mesh.position.set(d.sx, Math.max(0.02, y), d.sz - 0.15);
-        d.mesh.visible = startY > 0.18;
-        if (cycle > 0.96 && d.lastImpact !== Math.floor(t * d.speed + d.phase)) {
-          d.lastImpact = Math.floor(t * d.speed + d.phase);
-          addRipple(0.5 + d.sx / 18, 0.5 - d.sz / 12, 0.45);
+        d.mesh.position.set(d.sx, Math.max(0.02, y), d.sz - 0.1);
+        d.mesh.visible = startY > 0.16;
+
+        const iter = Math.floor(t * d.speed + d.phase);
+        if (cycle > 0.96 && d.lastImpact !== iter) {
+          d.lastImpact = iter;
+          spawnRipple(0.5 + d.sx / 18, 0.5 - d.sz / 12, 0.48);
         }
       }
     }
@@ -447,7 +536,7 @@
     renderer.render(scene, camera);
   }
 
-  // Trigger one gentle welcome ripple on load
-  setTimeout(() => addRipple(0.5, 0.52, 0.95), 350);
+  // Gentle opening ripple on load
+  setTimeout(() => spawnRipple(0.5, 0.52, 1.0), 320);
   animate();
 })();
