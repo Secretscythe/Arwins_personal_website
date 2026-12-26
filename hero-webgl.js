@@ -496,8 +496,20 @@
     renderer.setSize(w, h, false);
   });
 
+  // Pause WebGL rendering cleanly when scrolled below the hero
+  let heroVisible = true;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(
+      (entries) => {
+        heroVisible = entries[0].isIntersecting;
+      },
+      { threshold: 0.02 }
+    ).observe(hero);
+  }
+
   function animate() {
     requestAnimationFrame(animate);
+    if (!heroVisible) return;
     const t = clock.getElapsedTime();
     liquidUniforms.uTime.value = t;
 

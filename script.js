@@ -1,69 +1,20 @@
 /* ==========================================================================
-   Arwin — Pixel-Tile Name, Section Navigation & Infinite 2D Gallery
+   Section Navigation, Infinite 2D Gallery & Contact Actions
+   Strict 3-color palette: #050505, #F2F2EA, #BFFF00
    ========================================================================== */
 
 (function () {
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const prefersReducedMotion = () => reducedMotionQuery.matches;
 
-  // ------------------------------------------------------------------------
-  // 1. Pixel-Tile Lettering for "ARWIN" (5x7 glowing lime squares)
-  // ------------------------------------------------------------------------
-  const FONT_5X7 = {
-    A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
-    R: ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
-    W: ["10001", "10001", "10001", "10101", "10101", "11011", "10001"],
-    I: ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
-    N: ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
-  };
-
-  const pixelContainer = document.getElementById("pixel-name");
-  const activeCells = [];
-
-  if (pixelContainer) {
-    for (const ch of "ARWIN") {
-      const grid = FONT_5X7[ch];
-      if (!grid) continue;
-      const letterEl = document.createElement("div");
-      letterEl.className = "pixel-letter";
-      letterEl.setAttribute("aria-hidden", "true");
-
-      grid.forEach((rowStr, rIdx) => {
-        for (let cIdx = 0; cIdx < rowStr.length; cIdx++) {
-          const cell = document.createElement("span");
-          const isOn = rowStr[cIdx] === "1";
-          cell.className = isOn ? "pixel-cell on" : "pixel-cell";
-          letterEl.appendChild(cell);
-          if (isOn) {
-            activeCells.push({ el: cell, r: rIdx, c: cIdx });
-          }
-        }
-      });
-      pixelContainer.appendChild(letterEl);
-    }
-  }
-
-  // Subtle readable distortion on pixel-tile text when ripples pass
-  let nudgeTimer = null;
-  window.nudgePixelTitle = (nx, ny, strength = 0.6) => {
-    if (!pixelContainer || prefersReducedMotion()) return;
-    const dx = (nx - 0.5) * 6 * strength;
-    const dy = (ny - 0.5) * 4 * strength;
-    pixelContainer.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) skewX(${(dx * 0.45).toFixed(1)}deg)`;
-    clearTimeout(nudgeTimer);
-    nudgeTimer = setTimeout(() => {
-      pixelContainer.style.transform = "translate3d(0, 0, 0) skewX(0deg)";
-    }, 180);
-  };
-
-  // ------------------------------------------------------------------------
-  // 2. Smooth 4-Section Navigation & Floating Chrome-Black Nav Ripples
-  // ------------------------------------------------------------------------
   const page = document.getElementById("page");
   const heroSection = document.getElementById("hero");
   const aboutSection = document.getElementById("about");
   const gallerySection = document.getElementById("gallery");
   const contactSection = document.getElementById("contact");
+  const wall = document.getElementById("wall");
+  const modal = document.getElementById("project-modal");
+  const modalBody = document.getElementById("modal-body");
 
   function scrollToSection(el) {
     if (!el) return;
@@ -71,21 +22,12 @@
   }
 
   document.querySelectorAll("[data-nav-target]").forEach((btn) => {
-    btn.addEventListener("mouseenter", () => {
-      const rect = btn.getBoundingClientRect();
-      const nx = (rect.left + rect.width / 2) / window.innerWidth;
-      const ny = (rect.top + rect.height / 2) / window.innerHeight;
-      if (typeof window.triggerLiquidRipple === "function") {
-        window.triggerLiquidRipple(nx, ny, 1.35);
-      }
-    });
-
     btn.addEventListener("click", () => {
-      const targetId = btn.getAttribute("data-nav-target");
-      const target = document.getElementById(targetId);
+      const id = btn.getAttribute("data-nav-target");
+      const target = document.getElementById(id);
       scrollToSection(target);
-      if (targetId === "gallery") {
-        setTimeout(() => wall && wall.focus({ preventScroll: true }), 260);
+      if (id === "gallery" && wall) {
+        setTimeout(() => wall.focus({ preventScroll: true }), 260);
       }
     });
   });
@@ -105,9 +47,7 @@
     });
   }
 
-  // ------------------------------------------------------------------------
-  // 3. Infinite 2D Wrapping Project Gallery (Monochrome + Electric Lime)
-  // ------------------------------------------------------------------------
+  // Infinite 2D Wrapping Project Gallery
   const projects = Array.isArray(window.PROJECTS) && window.PROJECTS.length
     ? window.PROJECTS
     : [
@@ -122,36 +62,32 @@
         },
       ];
 
-  const wall = document.getElementById("wall");
-  const modal = document.getElementById("project-modal");
-  const modalBody = document.getElementById("modal-body");
-
   function makePlaceholderSvg(project, seed) {
     const pat = (Number(project.pattern || 0) + seed) % 4;
-    const bg = "#090a08";
-    const s1 = "#141611";
-    const s2 = "#1f231a";
-    const line = "#2f3526";
+    const black = "#050505";
+    const s1 = "#111110";
+    const s2 = "#1c1c1a";
+    const edge = "rgba(242,242,234,0.2)";
     const lime = "#bfff00";
 
     const motifs = [
-      `<circle cx="50" cy="48" r="28" fill="${s1}" stroke="${line}" stroke-width="1" stroke-dasharray="3 3"/>
+      `<circle cx="50" cy="48" r="28" fill="${s1}" stroke="${edge}" stroke-width="1" stroke-dasharray="3 3"/>
        <circle cx="50" cy="48" r="10" fill="${s2}" stroke="${lime}" stroke-width="1"/>
-       <line x1="12" y1="84" x2="88" y2="84" stroke="${line}" stroke-width="1" stroke-dasharray="3 3"/>`,
-      `<rect x="16" y="18" width="68" height="44" rx="6" fill="${s1}" stroke="${line}" stroke-width="1"/>
+       <line x1="12" y1="84" x2="88" y2="84" stroke="${edge}" stroke-width="1" stroke-dasharray="3 3"/>`,
+      `<rect x="16" y="18" width="68" height="44" rx="6" fill="${s1}" stroke="${edge}" stroke-width="1"/>
        <circle cx="36" cy="40" r="7" fill="${s2}" stroke="${lime}" stroke-width="1"/>
        <circle cx="64" cy="40" r="7" fill="${s2}" stroke="${lime}" stroke-width="1"/>
        <rect x="28" y="72" width="44" height="8" rx="4" fill="${s2}"/>`,
-      `<path d="M12 86 L44 26 L74 86 Z" fill="${s1}" stroke="${line}" stroke-width="1"/>
+      `<path d="M12 86 L44 26 L74 86 Z" fill="${s1}" stroke="${edge}" stroke-width="1"/>
        <path d="M42 86 L68 42 L92 86 Z" fill="${s2}"/>
        <circle cx="74" cy="24" r="5" fill="${lime}"/>`,
-      `<rect x="14" y="16" width="32" height="32" rx="4" fill="${s1}" stroke="${line}" stroke-width="1"/>
+      `<rect x="14" y="16" width="32" height="32" rx="4" fill="${s1}" stroke="${edge}" stroke-width="1"/>
        <rect x="54" y="16" width="32" height="32" rx="16" fill="${s2}" stroke="${lime}" stroke-width="0.9"/>
-       <rect x="14" y="56" width="72" height="24" rx="12" fill="${s1}" stroke="${line}" stroke-width="1" stroke-dasharray="3 3"/>`,
+       <rect x="14" y="56" width="72" height="24" rx="12" fill="${s1}" stroke="${edge}" stroke-width="1" stroke-dasharray="3 3"/>`,
     ][pat];
 
     return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${project.title}">
-      <rect width="100" height="100" fill="${bg}"/>
+      <rect width="100" height="100" fill="${black}"/>
       ${motifs}
     </svg>`;
   }
@@ -185,9 +121,11 @@
     modal.showModal();
   }
 
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) modal.close();
-  });
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.close();
+    });
+  }
 
   const CW = 264;
   const CH = 304;
@@ -304,7 +242,7 @@
     window.addEventListener("pointerup", releasePointer);
     window.addEventListener("pointercancel", releasePointer);
 
-    // Bidirectional wheel exit: up returns to Hero, down moves to About/Contact
+    // Bidirectional wheel exit: up returns to About, down moves to Contact
     let wheelDepth = 0;
     const MAX_WHEEL_DEPTH = 360;
     let sectionLock = false;
@@ -321,8 +259,8 @@
       (e) => {
         const galTop = gallerySection.offsetTop;
         const inGallery =
-          page.scrollTop >= galTop - 10 &&
-          page.scrollTop <= galTop + 10;
+          page.scrollTop >= galTop - 12 &&
+          page.scrollTop <= galTop + 12;
         if (!inGallery || sectionLock) return;
 
         const mostlyVertical = Math.abs(e.deltaY) >= Math.abs(e.deltaX);
@@ -330,14 +268,14 @@
         if (mostlyVertical && e.deltaY < 0) {
           if (wheelDepth <= 0) {
             lockTransition();
-            scrollToSection(heroSection);
+            scrollToSection(aboutSection);
             return;
           }
           wheelDepth = Math.max(0, wheelDepth + e.deltaY);
         } else if (mostlyVertical && e.deltaY > 0) {
           if (wheelDepth >= MAX_WHEEL_DEPTH) {
             lockTransition();
-            scrollToSection(aboutSection);
+            scrollToSection(contactSection);
             return;
           }
           wheelDepth = Math.min(MAX_WHEEL_DEPTH, wheelDepth + e.deltaY);
@@ -352,10 +290,10 @@
     page.addEventListener("scroll", () => {
       const top = page.scrollTop;
       const galTop = gallerySection.offsetTop;
-      const aboutTop = aboutSection.offsetTop;
+      const conTop = contactSection.offsetTop;
       if (top < galTop - 40) {
         wheelDepth = 0;
-      } else if (top > (galTop + aboutTop) * 0.5) {
+      } else if (top > (galTop + conTop) * 0.5) {
         wheelDepth = MAX_WHEEL_DEPTH;
       }
     });
