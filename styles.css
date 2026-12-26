@@ -291,22 +291,23 @@ button {
 /* Pixel-tile lettering made of glowing lime squares */
 .pixel-name {
   display: flex;
-  gap: clamp(8px, 1.5vw, 16px);
-  filter: drop-shadow(0 0 10px rgba(191, 255, 0, 0.45));
+  gap: clamp(12px, 2vw, 22px);
+  filter: drop-shadow(0 0 12px rgba(191, 255, 0, 0.5));
   transition: transform 0.14s ease-out;
 }
 
 .pixel-letter {
+  --px: clamp(10px, 1.35vw, 13px);
   display: grid;
-  grid-template-columns: repeat(5, var(--px, 8px));
-  grid-template-rows: repeat(7, var(--px, 8px));
-  gap: 2px;
+  grid-template-columns: repeat(5, var(--px));
+  grid-template-rows: repeat(7, var(--px));
+  gap: 3px;
 }
 
 .pixel-cell {
-  width: var(--px, 8px);
-  height: var(--px, 8px);
-  border-radius: 1.5px;
+  width: var(--px);
+  height: var(--px);
+  border-radius: 2px;
   background: transparent;
 }
 
@@ -729,7 +730,8 @@ dialog::backdrop {
   }
 
   .pixel-letter {
-    --px: 6px;
+    --px: 8px;
+    gap: 2px;
   }
 
   .gallery-bar-info {
