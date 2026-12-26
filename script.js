@@ -266,17 +266,46 @@
   window.addEventListener("pointerup", releasePointer);
   window.addEventListener("pointercancel", releasePointer);
 
-  // Wheel pans the gallery once snapped into view; on Intro, wheel scrolls naturally to Gallery
+  // Wheel pans the gallery once snapped into view; scrolling back up returns to Intro
+  let wheelDepth = 0;
+  const MAX_WHEEL_DEPTH = 480;
+  let returningToIntro = false;
+
   wall.addEventListener(
     "wheel",
     (e) => {
       const inGallery = page.scrollTop >= gallerySection.offsetTop - 8;
-      if (!inGallery) return;
+      if (!inGallery || returningToIntro) return;
+
+      const isVerticalUp = e.deltaY < 0 && Math.abs(e.deltaY) >= Math.abs(e.deltaX);
+
+      if (isVerticalUp) {
+        if (wheelDepth <= 0) {
+          // Return smoothly to the starting Intro page
+          returningToIntro = true;
+          goToIntro();
+          setTimeout(() => {
+            returningToIntro = false;
+          }, 550);
+          return;
+        }
+        wheelDepth = Math.max(0, wheelDepth + e.deltaY);
+      } else if (e.deltaY > 0) {
+        wheelDepth = Math.min(MAX_WHEEL_DEPTH, wheelDepth + e.deltaY);
+      }
+
       e.preventDefault();
       move(-e.deltaX, -e.deltaY);
     },
     { passive: false }
   );
+
+  // Reset wheelDepth whenever user leaves gallery back to Intro
+  page.addEventListener("scroll", () => {
+    if (page.scrollTop < gallerySection.offsetTop * 0.5) {
+      wheelDepth = 0;
+    }
+  });
 
   // Keyboard navigation inside gallery (Arrow keys pan, Home returns to Intro)
   wall.addEventListener("keydown", (e) => {
