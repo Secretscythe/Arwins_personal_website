@@ -61,9 +61,4 @@ inlined = (
     .replace('<script src="./script.js"></script>', f"<script>\n{script_js}\n</script>")
 )
 
-robot_path = ROOT / "assets" / "robot.png"
-if robot_path.exists():
-    b64 = base64.b64encode(robot_path.read_bytes()).decode("ascii")
-    inlined = inlined.replace("./assets/robot.png", f"data:image/png;base64,{b64}")
-
 components.html(inlined, height=900, scrolling=False)

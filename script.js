@@ -32,21 +32,8 @@
   const enterGalleryBtn = document.getElementById("enter-gallery-btn");
   const backToIntroBtn = document.getElementById("back-to-intro");
 
-  const robotWrap = document.getElementById("robot-wrap");
-  const robotImg = document.getElementById("robot-img");
-
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const prefersReducedMotion = () => reducedMotionQuery.matches;
-
-  // Fallback if assets/robot.png is missing or fails to load
-  if (robotImg && robotWrap) {
-    robotImg.addEventListener("error", () => {
-      robotWrap.classList.add("is-fallback");
-    });
-    if (robotImg.complete && robotImg.naturalWidth === 0) {
-      robotWrap.classList.add("is-fallback");
-    }
-  }
 
   // Smooth section navigation (Intro <-> Gallery)
   function goToIntro() {
