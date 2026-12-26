@@ -1,17 +1,7 @@
-# MedLoop — Project Website
+# Arwin's Personal Website — Infinite Portfolio Gallery
 
-Standalone GitHub Pages website showcasing [medicine-waste-reduction](https://github.com/Secretscythe/medicine-waste-reduction) (**MedLoop**).
+An endless, drag-around frosted-glass portfolio gallery showcasing Arwin (`@Secretscythe`) and his GitHub projects.
 
-## Local Preview
-
-Open `index.html` in your browser, or run:
-
-```bash
-python3 -m http.server 8000
-```
-
-## Deploy to GitHub Pages
-
-1. Push this repository to GitHub (e.g. `Secretscythe/medloop-site`).
-2. Go to **Settings → Pages**.
-3. Set **Source** to **Deploy from a branch**, select **`main`** and **`/ (root)`**, then click **Save**.
+- **Drag, swipe, scroll, or use arrow keys** to explore infinitely in every direction.
+- **Tap any tile** to view project details, tech stack, and open the GitHub repository.
+- Runs as a standalone static site (`index.html`) or on **Streamlit Community Cloud** (`app.py`).

@@ -1,24 +1,26 @@
-"""Streamlit wrapper for the MedLoop static website."""
+"""Streamlit wrapper for Arwin's Infinite Portfolio Gallery."""
 
 from __future__ import annotations
 
-import base64
 from pathlib import Path
 
 import streamlit as st
 import streamlit.components.v1 as components
 
 st.set_page_config(
-    page_title="MedLoop — Medicine Waste Reduction",
-    page_icon="logo_mark.svg",
+    page_title="Arwin — Infinite Portfolio Gallery",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
 
-# Hide Streamlit chrome so the site fills the viewport cleanly
 st.markdown(
     """
     <style>
+    html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+        background: #000000 !important;
+        overflow: hidden !important;
+        height: 100vh !important;
+    }
     header[data-testid="stHeader"],
     #MainMenu,
     footer {
@@ -44,19 +46,5 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-ROOT = Path(__file__).resolve().parent
-html_text = (ROOT / "index.html").read_text(encoding="utf-8")
-css_text = (ROOT / "styles.css").read_text(encoding="utf-8")
-js_text = (ROOT / "script.js").read_text(encoding="utf-8")
-svg_b64 = base64.b64encode((ROOT / "logo_mark.svg").read_bytes()).decode("ascii")
-svg_data_uri = f"data:image/svg+xml;base64,{svg_b64}"
-
-# Inline CSS, JS, and SVG logo so everything renders reliably inside Streamlit's iframe
-inlined = (
-    html_text
-    .replace('<link rel="stylesheet" href="./styles.css" />', f"<style>\n{css_text}\n</style>")
-    .replace('<script src="./script.js"></script>', f"<script>\n{js_text}\n</script>")
-    .replace("./logo_mark.svg", svg_data_uri)
-)
-
-components.html(inlined, height=900, scrolling=True)
+html_text = (Path(__file__).resolve().parent / "index.html").read_text(encoding="utf-8")
+components.html(html_text, height=900, scrolling=False)

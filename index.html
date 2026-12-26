@@ -1,419 +1,542 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MedLoop — Medicine Waste Reduction</title>
-  <meta
-    name="description"
-    content="MedLoop is an open-source platform for donating and buying sealed, admin-verified unused medicine with two-stage photo checks."
-  />
-  <link rel="icon" type="image/svg+xml" href="./logo_mark.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700..800;1,9..144,700..800&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="./styles.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arwin — Infinite Portfolio Gallery</title>
+<meta name="description" content="Arwin (@Secretscythe) — Drag-around infinite gallery of software, hardware, and web projects.">
+<style>
+:root {
+  color-scheme: dark;
+  --wall: #000000;
+  --ink: #ffffff;
+  --muted: rgba(255, 255, 255, 0.72);
+  --card: #15171d;
+  --accent: #7cc4ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #0b0e16 0%, #000000 72%);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#wall {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+  outline: 0;
+}
+
+#wall:active {
+  cursor: grabbing;
+}
+
+.art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid #fff6;
+  background: linear-gradient(135deg, #fff6, #fff1 35%, #ffffff08 65%, #bde0ff55);
+  box-shadow:
+    inset 1px 1px 2px #fffc,
+    inset -1px -1px 3px #bde0ff88,
+    0 0 24px #9cc9ff30;
+  cursor: inherit;
+  color: var(--ink);
+  text-align: left;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.art:hover {
+  border-color: #fffb;
+  box-shadow:
+    inset 1px 1px 2px #fff,
+    inset -1px -1px 4px #bde0ffcc,
+    0 0 34px #9cc9ff55;
+}
+
+.art:focus-visible {
+  outline: 3px solid var(--ink);
+}
+
+.art-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #fff5;
+  pointer-events: none;
+}
+
+.art-frame svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.art-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 28px 12px 10px;
+  background: linear-gradient(to top, rgba(8, 10, 16, 0.92) 15%, rgba(8, 10, 16, 0.45) 68%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.art-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #bde0ff;
+}
+
+.art-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+
+/* Floating HUD header (bottom-left) */
+header {
+  position: fixed;
+  left: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+  background: rgba(21, 23, 29, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  padding: 12px 16px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100vw - 32px);
+}
+
+.hud-text {
+  pointer-events: none;
+}
+
+header h1 {
+  font-size: 1.05rem;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+header p {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.hud-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.hud-link:hover {
+  background: rgba(189, 224, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+/* Modal detail dialog */
+dialog {
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 20px;
+  background: rgba(21, 23, 29, 0.95);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--ink);
+  padding: 18px;
+  width: min(90vw, 460px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+  text-align: left;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.dlg-art {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  margin-bottom: 14px;
+}
+
+.dlg-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dlg-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #bde0ff;
+  margin-bottom: 4px;
+}
+
+.dlg-title {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.dlg-desc {
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.dlg-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.dlg-pill {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e6f2ff;
+}
+
+.dlg-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.dlg-btn {
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dlg-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.dlg-btn-primary {
+  background: #3a7bd5;
+  border-color: #6ba8ff;
+}
+
+.dlg-btn-primary:hover {
+  background: #4b8ce6;
+}
+</style>
 </head>
 <body>
-  <header class="nav-wrap">
-    <div class="container nav-inner">
-      <a class="brand" href="#">
-        <img class="brand-logo" src="./logo_mark.svg" alt="MedLoop logo" />
-        <span>
-          <span class="brand-name">Medicine Waste Reduction</span>
-          <span class="brand-sub">MedLoop · Open Source</span>
-        </span>
-      </a>
+<main id="wall" tabindex="0" aria-label="Arwin's infinite project gallery. Drag, scroll, or use arrow keys to explore."></main>
 
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#how-it-works">How It Works</a>
-        <a href="#roles">Roles</a>
-        <a href="#features">Features</a>
-        <a href="#quickstart">Quick Start</a>
-      </nav>
+<header>
+  <div class="hud-text">
+    <h1>Arwin's Infinite Gallery</h1>
+    <p>Drag, scroll, or use arrow keys · Tap any tile to explore</p>
+  </div>
+  <a class="hud-link" href="https://github.com/Secretscythe" target="_blank" rel="noopener noreferrer">
+    @Secretscythe ↗
+  </a>
+</header>
 
-      <a
-        class="btn btn-ink"
-        href="https://github.com/Secretscythe/medicine-waste-reduction"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        GitHub ↗
-      </a>
+<dialog id="view">
+  <div id="dlg-content"></div>
+</dialog>
+
+<script>
+const ITEMS = [
+  {
+    title: "Hi, I'm Arwin",
+    tag: "About Me",
+    desc: "Student developer and builder (@Secretscythe) crafting Python apps, web tools, and Arduino hardware projects. Drag around this endless wall to explore my work!",
+    stack: ["Python", "Streamlit", "JavaScript", "Arduino", "GitHub"],
+    url: "https://github.com/Secretscythe",
+    cta: "Visit GitHub Profile ↗",
+    palette: ["#17203f", "#3a55d9", "#2ec4b6", "#ffb627", "#f4f1ff"],
+    variant: 0
+  },
+  {
+    title: "MedLoop",
+    tag: "Health Tech · Featured",
+    desc: "Medicine Waste Reduction platform connecting donors, buyers, drivers, and admins with two-stage photo verification so sealed, in-date medicine never goes to waste.",
+    stack: ["Python", "Streamlit", "SQLite", "bcrypt", "Plotly"],
+    url: "https://github.com/Secretscythe/medicine-waste-reduction",
+    cta: "View Repository ↗",
+    palette: ["#0f2544", "#346eaa", "#96b5d8", "#2ec4b6", "#f4f1ff"],
+    variant: 2
+  },
+  {
+    title: "Arduino Projects",
+    tag: "Hardware & Embedded",
+    desc: "A collection of hands-on microcontroller circuits, sensor experiments, and embedded C++ sketches built with Arduino.",
+    stack: ["Arduino", "C++", "Electronics", "Sensors"],
+    url: "https://github.com/Secretscythe/Arduino_projects",
+    cta: "View Repository ↗",
+    palette: ["#1b1a3a", "#ff5d73", "#ffb627", "#2ec4b6", "#f4f1ff"],
+    variant: 1
+  },
+  {
+    title: "Monthly Expense",
+    tag: "Finance App",
+    desc: "Personal monthly expense tracker designed to log spending, categorize budgets, and keep finances clear at a glance.",
+    stack: ["Python", "Budgeting", "Data Visualization"],
+    url: "https://github.com/Secretscythe/Monthly_expense",
+    cta: "View Repository ↗",
+    palette: ["#132a2e", "#2ec4b6", "#7ac74f", "#ffb627", "#f4f1ff"],
+    variant: 3
+  },
+  {
+    title: "Web Calculator",
+    tag: "Web App",
+    desc: "Fast, responsive browser-based calculator built with clean front-end code for everyday arithmetic.",
+    stack: ["HTML", "CSS", "JavaScript"],
+    url: "https://github.com/Secretscythe/web-calculator",
+    cta: "View Repository ↗",
+    palette: ["#24163d", "#8e5bd9", "#ff5d73", "#ffb627", "#f4f1ff"],
+    variant: 0
+  },
+  {
+    title: "Report Card Generator",
+    tag: "Education Tool",
+    desc: "Automated student grade report card generator that computes averages, letter grades, and formatted summaries.",
+    stack: ["Python", "Automation", "Education"],
+    url: "https://github.com/Secretscythe/student-grade-report-card-generator",
+    cta: "View Repository ↗",
+    palette: ["#1d2240", "#3a55d9", "#ffb627", "#ff5d73", "#f4f1ff"],
+    variant: 1
+  },
+  {
+    title: "SummerDevs Projects",
+    tag: "Collaboration",
+    desc: "Software builds, prototypes, and team experiments created as part of SummerDevs.",
+    stack: ["Teamwork", "Web", "Python", "Git"],
+    url: "https://github.com/Secretscythe/SummerDevs_Projects",
+    cta: "View Repository ↗",
+    palette: ["#2c1528", "#ff5d73", "#8e5bd9", "#2ec4b6", "#f4f1ff"],
+    variant: 2
+  },
+  {
+    title: "Arwin's Site",
+    tag: "Interactive Portfolio",
+    desc: "This infinite frosted-glass gallery—built with vanilla HTML, CSS, JavaScript, and a Streamlit wrapper.",
+    stack: ["HTML", "CSS", "JavaScript", "Streamlit"],
+    url: "https://github.com/Secretscythe/Arwins_personal_website",
+    cta: "View Source ↗",
+    palette: ["#11192c", "#2ec4b6", "#3a55d9", "#7ac74f", "#f4f1ff"],
+    variant: 3
+  }
+];
+
+function makeSvg(item, seed) {
+  const p = item.palette;
+  const c = (k) => p[(k + seed) % p.length];
+  const v = (item.variant + seed) % 4;
+  const shapes = [
+    `<circle cx="50" cy="52" r="32" fill="${c(1)}"/><rect y="68" width="100" height="32" fill="${c(2)}"/>`,
+    `<path d="M0 100L40 25L70 100Z" fill="${c(1)}"/><path d="M35 100L72 45L100 100Z" fill="${c(2)}"/><circle cx="75" cy="22" r="10" fill="${c(3)}"/>`,
+    [45, 33, 21, 9].map((r, k) => `<circle cx="50" cy="48" r="${r}" fill="${c(k + 1)}"/>`).join(""),
+    `<path d="M0 0H50V50Z M50 50H100V100Z" fill="${c(1)}"/><circle cx="72" cy="28" r="22" fill="${c(2)}"/><rect x="8" y="56" width="34" height="34" rx="6" fill="${c(3)}"/>`
+  ][v];
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${item.title}"><rect width="100" height="100" fill="${p[0]}"/>${shapes}</svg>`;
+}
+
+const wall = document.getElementById("wall");
+const dlg = document.getElementById("view");
+const dlgContent = document.getElementById("dlg-content");
+
+const CW = 250;
+const CH = 290;
+let x = 0, y = 0, vx = 0, vy = 0;
+let tiles = [], cols, rows, down = null, moved = 0;
+
+function openModal(item, svgHtml) {
+  const pills = item.stack.map((s) => `<span class="dlg-pill">${s}</span>`).join("");
+  dlgContent.innerHTML = `
+    <div class="dlg-art">${svgHtml}</div>
+    <div class="dlg-tag">${item.tag}</div>
+    <h2 class="dlg-title">${item.title}</h2>
+    <p class="dlg-desc">${item.desc}</p>
+    <div class="dlg-pills">${pills}</div>
+    <div class="dlg-actions">
+      <a class="dlg-btn dlg-btn-primary" href="${item.url}" target="_blank" rel="noopener noreferrer">${item.cta}</a>
+      <form method="dialog" style="margin:0"><button class="dlg-btn">Close</button></form>
     </div>
-  </header>
+  `;
+  dlg.showModal();
+}
 
-  <main>
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <div class="kicker">
-            <span class="kicker-dot" aria-hidden="true"></span>
-            <span>Open-Source Health Tech · MedLoop v2</span>
-          </div>
+function build() {
+  wall.innerHTML = "";
+  tiles = [];
+  cols = Math.ceil(innerWidth / CW) + 2;
+  rows = Math.ceil(innerHeight / CH) + 2;
 
-          <h1 class="hero-title">
-            Don't let unused medicine go to <em>waste.</em>
-          </h1>
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const el = document.createElement("button");
+      el.className = "art";
+      const i = (r * 5 + c) % 24;
+      const item = ITEMS[i % ITEMS.length];
+      const w = 186 + (i % 3) * 18;
+      const h = 198 + (i % 4) * 22;
+      const svgHtml = makeSvg(item, Math.floor(i / ITEMS.length));
 
-          <p class="hero-sub">
-            MedLoop connects donors, buyers, drivers, and admin reviewers in one
-            transparent loop—checking every sealed pack twice before it reaches
-            someone who needs it.
-          </p>
-
-          <div class="hero-actions">
-            <a
-              class="btn btn-primary"
-              href="https://github.com/Secretscythe/medicine-waste-reduction"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View Repository ↗
-            </a>
-            <a class="btn btn-secondary" href="#quickstart">Run Locally ↓</a>
-          </div>
-
-          <div class="hero-stats">
-            <div class="stat-item">
-              <strong>2×</strong>
-              <span>Admin photo checks</span>
-            </div>
-            <div class="stat-item">
-              <strong>4 Roles</strong>
-              <span>User, Driver, Admin, Master</span>
-            </div>
-            <div class="stat-item">
-              <strong>100%</strong>
-              <span>Python + Streamlit + SQLite</span>
-            </div>
+      el.style.width = w + "px";
+      el.style.height = h + "px";
+      el.innerHTML = `
+        <div class="art-frame">
+          ${svgHtml}
+          <div class="art-caption">
+            <span class="art-tag">${item.tag}</span>
+            <span class="art-title">${item.title}</span>
           </div>
         </div>
+      `;
+      el.onclick = () => {
+        if (moved < 8) openModal(item, svgHtml);
+      };
 
-        <div class="ticket-stage">
-          <div class="sticker">Try clicking steps!</div>
-          <div class="ticket-card" role="region" aria-label="Interactive verification loop">
-            <div class="ticket-header">
-              <div class="ticket-dots" aria-hidden="true">
-                <span></span><span></span><span></span>
-              </div>
-              <span>ORDER #1042 · LIVE LOOP</span>
-            </div>
+      wall.append(el);
+      tiles.push({ el, c, r, dx: (CW - w) / 2, dy: (CH - h) / 2 + (c % 2) * 70 });
+    }
+  }
+  draw();
+}
 
-            <div class="ticket-body">
-              <div class="ticket-med">
-                <div>
-                  <h3>Amoxicillin 500 mg</h3>
-                  <p>1 sealed pack · Austin · Exp 10 / 2028</p>
-                </div>
-                <span class="status-badge" id="ticket-badge">Step 1 · Pending review</span>
-              </div>
+const wrap = (n, m) => ((n % m) + m) % m;
 
-              <div class="ticket-steps">
-                <button class="ticket-step active" type="button" data-step="0" aria-pressed="true">
-                  <span class="step-num">01</span>
-                  <span class="step-text">
-                    <strong>Donor submits pack</strong>
-                    <span>Front &amp; back photos uploaded</span>
-                  </span>
-                </button>
-                <button class="ticket-step" type="button" data-step="1" aria-pressed="false">
-                  <span class="step-num">02</span>
-                  <span class="step-text">
-                    <strong>Admin reviews listing</strong>
-                    <span>3-point safety checklist verified</span>
-                  </span>
-                </button>
-                <button class="ticket-step" type="button" data-step="2" aria-pressed="false">
-                  <span class="step-num">03</span>
-                  <span class="step-text">
-                    <strong>Driver pickup check</strong>
-                    <span>Fresh pickup photos sent to admin</span>
-                  </span>
-                </button>
-                <button class="ticket-step" type="button" data-step="3" aria-pressed="false">
-                  <span class="step-num">04</span>
-                  <span class="step-text">
-                    <strong>Cleared for delivery</strong>
-                    <span>Admin approves → driver delivers</span>
-                  </span>
-                </button>
-              </div>
+function draw() {
+  for (const t of tiles) {
+    const px = wrap(t.c * CW + x + CW, cols * CW) - CW + t.dx;
+    const py = wrap(t.r * CH + y + CH, rows * CH) - CH + t.dy;
+    t.el.style.transform = `translate(${px}px, ${py}px)`;
+  }
+}
 
-              <div class="ticket-note" id="ticket-note">
-                Donor submits medicine name, strength, expiry date, city, plus required front &amp; back pack photos.
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+function move(a, b) {
+  x += a;
+  y += b;
+  draw();
+}
 
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <span>
-          Factory-Sealed Only <span class="marquee-sep">✦</span>
-          Two-Stage Admin Verification <span class="marquee-sep">✦</span>
-          Driver Pickup Photo Check <span class="marquee-sep">✦</span>
-          Role-Based Access Control <span class="marquee-sep">✦</span>
-          Live Availability Dashboard <span class="marquee-sep">✦</span>
-        </span>
-        <span>
-          Factory-Sealed Only <span class="marquee-sep">✦</span>
-          Two-Stage Admin Verification <span class="marquee-sep">✦</span>
-          Driver Pickup Photo Check <span class="marquee-sep">✦</span>
-          Role-Based Access Control <span class="marquee-sep">✦</span>
-          Live Availability Dashboard <span class="marquee-sep">✦</span>
-        </span>
-      </div>
-    </div>
+wall.onpointerdown = (e) => {
+  down = { x: e.clientX, y: e.clientY };
+  moved = 0;
+  vx = vy = 0;
+};
 
-    <section class="section" id="how-it-works">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">01 / The Loop</span>
-          <h2 class="section-title">Four steps from spare pack to safe delivery.</h2>
-          <p class="section-desc">
-            Every medicine pack passes through two independent human reviews before
-            it ever reaches a buyer's door.
-          </p>
-        </div>
+addEventListener("pointermove", (e) => {
+  if (!down) return;
+  vx = e.clientX - down.x;
+  vy = e.clientY - down.y;
+  moved += Math.abs(vx) + Math.abs(vy);
+  down = { x: e.clientX, y: e.clientY };
+  move(vx, vy);
+});
 
-        <div class="steps-grid">
-          <article class="story-card reveal">
-            <span class="story-num">01</span>
-            <span class="story-pill">Donate</span>
-            <h3>List sealed medicine</h3>
-            <p>
-              Donors enter the medicine name, strength, quantity, expiry date, and
-              city, and attach required front and back pack photos.
-            </p>
-          </article>
+function up() {
+  if (!down) return;
+  down = null;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    requestAnimationFrame(glide);
+  }
+}
 
-          <article class="story-card reveal">
-            <span class="story-num">02</span>
-            <span class="story-pill">Review #1</span>
-            <h3>Admin verifies listing</h3>
-            <p>
-              An admin inspects the photos against a 3-point checklist: future
-              expiry, intact factory seal, and authentic packaging.
-            </p>
-          </article>
+function glide() {
+  if (down || Math.abs(vx) + Math.abs(vy) < 0.5) return;
+  vx *= 0.93;
+  vy *= 0.93;
+  move(vx, vy);
+  requestAnimationFrame(glide);
+}
 
-          <article class="story-card reveal">
-            <span class="story-num">03</span>
-            <span class="story-pill">Buy</span>
-            <h3>Approved packs go live</h3>
-            <p>
-              Only approved listings appear on the Buy page. Buyers search by
-              medicine or city and track status in My Orders.
-            </p>
-          </article>
+addEventListener("pointerup", up);
+addEventListener("pointercancel", up);
 
-          <article class="story-card reveal">
-            <span class="story-num">04</span>
-            <span class="story-pill">Review #2</span>
-            <h3>Driver pickup &amp; delivery</h3>
-            <p>
-              At pickup, the driver uploads new front and back photos. Delivery
-              stays locked until an admin compares them and approves.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
+wall.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  move(-e.deltaX, -e.deltaY);
+}, { passive: false });
 
-    <section class="section section-alt" id="roles">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">02 / Role-Based Access</span>
-          <h2 class="section-title">One platform, four clear roles.</h2>
-          <p class="section-desc">
-            Click a role below to inspect what it sees, what it can do, and the
-            built-in demo credentials included in the app.
-          </p>
-        </div>
+wall.onkeydown = (e) => {
+  const d = {
+    ArrowLeft: [80, 0],
+    ArrowRight: [-80, 0],
+    ArrowUp: [0, 80],
+    ArrowDown: [0, -80]
+  }[e.key];
+  if (d) {
+    e.preventDefault();
+    moved = 0;
+    move(...d);
+  }
+};
 
-        <div class="role-tabs reveal" role="tablist" aria-label="MedLoop user roles">
-          <button class="role-tab active" type="button" role="tab" aria-selected="true" data-role="user">
-            Donor &amp; Buyer
-          </button>
-          <button class="role-tab" type="button" role="tab" aria-selected="false" data-role="driver">
-            Driver
-          </button>
-          <button class="role-tab" type="button" role="tab" aria-selected="false" data-role="admin">
-            Admin
-          </button>
-          <button class="role-tab" type="button" role="tab" aria-selected="false" data-role="master_admin">
-            Master Admin
-          </button>
-        </div>
+// Close dialog when clicking backdrop
+dlg.addEventListener("click", (e) => {
+  if (e.target === dlg) dlg.close();
+});
 
-        <div class="role-panel reveal" role="tabpanel">
-          <div>
-            <span class="role-badge" id="role-badge">Default Role · Donor &amp; Buyer</span>
-            <h3 id="role-title">Donate unused packs or buy approved medicine.</h3>
-            <p id="role-desc">
-              One account covers both sides of the loop—no separate donor and buyer signups needed.
-            </p>
-            <ul class="role-list" id="role-list">
-              <li>Submit sealed, in-date medicine with front, back, and optional extra photos</li>
-              <li>Browse and purchase admin-approved listings filtered by medicine or city</li>
-              <li>Track donation review status, rejection notes, and delivery progress in My Orders</li>
-              <li>Apply to become an Admin as an Individual or Organization</li>
-            </ul>
-          </div>
+wall.onscroll = () => {
+  wall.scrollTop = wall.scrollLeft = 0;
+};
 
-          <aside class="role-meta-box">
-            <h4>Demo Account</h4>
-            <div class="cred-row" id="role-creds">user@medloop.org / user123</div>
-            <h4>Accessible Pages</h4>
-            <div class="role-pages" id="role-pages">
-              <span class="page-chip">Donate</span>
-              <span class="page-chip">Buy</span>
-              <span class="page-chip">My Orders</span>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="features">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">03 / Under the Hood</span>
-          <h2 class="section-title">Designed for trust, built to ship fast.</h2>
-        </div>
-
-        <div class="bento">
-          <article class="bento-card bento-7 bento-accent-blue reveal">
-            <span class="bento-tag">Double-Check Safety</span>
-            <h3>Side-by-side listing &amp; pickup photo comparison</h3>
-            <p>
-              Admins never approve blindly. For every order, the review queue
-              places the driver's pickup photos alongside the original approved
-              listing photos so mismatches can be held immediately.
-            </p>
-          </article>
-
-          <article class="bento-card bento-5 bento-accent-butter reveal">
-            <span class="bento-tag">Analytics</span>
-            <h3>Availability Dashboard</h3>
-            <p>
-              Interactive Plotly charts summarize approved listings, available
-              units, pending reviews, and completed deliveries across cities.
-            </p>
-          </article>
-
-          <article class="bento-card bento-6 reveal">
-            <span class="bento-tag">Security</span>
-            <h3>Bcrypt hashing &amp; strict page guards</h3>
-            <p>
-              Passwords are salted and hashed with bcrypt. Every private page
-              enforces role-based guards and refreshes roles directly from SQLite.
-            </p>
-          </article>
-
-          <article class="bento-card bento-6 reveal">
-            <span class="bento-tag">Governance</span>
-            <h3>Admin application workflow</h3>
-            <p>
-              Individuals and organizations can apply for reviewer access right
-              from the Donate page; Master Admin approves, denies, or appoints by email.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-alt" id="quickstart">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">04 / Quick Start</span>
-          <h2 class="section-title">Clone and run it in 30 seconds.</h2>
-          <p class="section-desc">
-            MedLoop initializes its SQLite database and starter demo accounts
-            automatically on first launch.
-          </p>
-        </div>
-
-        <div class="quickstart-grid">
-          <div class="terminal reveal">
-            <div class="terminal-top">
-              <span>bash · local setup</span>
-              <button class="copy-btn" type="button" id="copy-quickstart">Copy</button>
-            </div>
-            <pre id="quickstart-code"><code><span class="cmd-comment"># 1. Clone the repository</span>
-git clone https://github.com/Secretscythe/medicine-waste-reduction.git
-cd medicine-waste-reduction
-
-<span class="cmd-comment"># 2. Install dependencies</span>
-pip install -r requirements.txt
-
-<span class="cmd-comment"># 3. Launch the Streamlit app</span>
-streamlit run app.py</code></pre>
-          </div>
-
-          <div class="stack-card reveal">
-            <h3>Tech Stack</h3>
-            <div class="stack-pills">
-              <span class="stack-pill">Python 3</span>
-              <span class="stack-pill">Streamlit</span>
-              <span class="stack-pill">SQLite</span>
-              <span class="stack-pill">bcrypt</span>
-              <span class="stack-pill">Pandas</span>
-              <span class="stack-pill">Plotly</span>
-              <span class="stack-pill">Pillow</span>
-            </div>
-            <p class="section-desc" style="font-size: 0.94rem; margin-bottom: 18px;">
-              Ready for GitHub Pages right from the repository root—no Node build
-              step or bundler required.
-            </p>
-            <a
-              class="btn btn-primary"
-              href="https://github.com/Secretscythe/medicine-waste-reduction"
-              target="_blank"
-              rel="noopener noreferrer"
-              style="width: 100%;"
-            >
-              Star on GitHub ↗
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-top">
-        <a class="brand" href="#">
-          <img class="brand-logo" src="./logo_mark.svg" alt="MedLoop logo" />
-          <span>
-            <span class="brand-name" style="color: #FBF9F4;">MedLoop</span>
-            <span class="brand-sub" style="color: #96B5D8;">medicine-waste-reduction</span>
-          </span>
-        </a>
-
-        <div class="footer-links">
-          <a href="https://github.com/Secretscythe/medicine-waste-reduction" target="_blank" rel="noopener noreferrer">Repository</a>
-          <a href="https://github.com/Secretscythe/medicine-waste-reduction/issues" target="_blank" rel="noopener noreferrer">Issues</a>
-          <a href="#how-it-works">How It Works</a>
-          <a href="#quickstart">Quick Start</a>
-        </div>
-      </div>
-
-      <p class="footer-disclaimer">
-        Disclaimer: Medicine Waste Reduction (MedLoop) is a prototype software project
-        and does not provide medical advice or guarantee that any medicine suits any
-        person. Every pack is reviewed by an admin before listing and again at pickup.
-      </p>
-    </div>
-  </footer>
-
-  <script src="./script.js"></script>
+addEventListener("resize", build);
+build();
+</script>
 </body>
 </html>
