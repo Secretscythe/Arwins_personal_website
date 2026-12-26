@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arwin — Infinite Portfolio Gallery</title>
 <link rel="icon" type="image/png" href="./favicon.png">
-<meta name="description" content="Arwin (@Secretscythe) — Drag-around infinite gallery of software, hardware, and web projects.">
+<meta name="description" content="Arwin (@Secretscythe) — Personal website and drag-around infinite gallery of software, hardware, and web projects.">
 <style>
 :root {
   color-scheme: dark;
@@ -24,14 +24,229 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 40%, #0b0e16 0%, #000000 72%);
+  background: var(--wall);
   color: var(--ink);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-#wall {
+/* Full-viewport vertical scroller with snap between Title Page and Gallery */
+#page {
   position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+#page::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   Section 1: Full-Screen Title Page
+   ========================================================================== */
+#hero {
+  position: relative;
+  height: 100vh;
+  min-height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 24px 88px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 22% 24%, rgba(58, 85, 217, 0.32), transparent 44%),
+    radial-gradient(circle at 78% 28%, rgba(46, 196, 182, 0.24), transparent 42%),
+    radial-gradient(circle at 52% 82%, rgba(142, 91, 217, 0.24), transparent 46%),
+    #04060b;
+}
+
+/* Subtle decorative floating glass orbs */
+.hero-orb {
+  position: absolute;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(189, 224, 255, 0.04));
+  box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.35), 0 0 40px rgba(124, 196, 255, 0.14);
+  pointer-events: none;
+  animation: floatOrb 9s ease-in-out infinite;
+}
+
+.hero-orb-1 {
+  width: 140px;
+  height: 168px;
+  top: 12%;
+  left: 9%;
+  transform: rotate(-10deg);
+}
+
+.hero-orb-2 {
+  width: 124px;
+  height: 148px;
+  bottom: 18%;
+  right: 10%;
+  transform: rotate(9deg);
+  animation-delay: -4.5s;
+}
+
+@keyframes floatOrb {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -14px; }
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #bde0ff;
+  margin-bottom: 22px;
+}
+
+.hero-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2ec4b6;
+  box-shadow: 0 0 10px #2ec4b6;
+}
+
+.hero-title {
+  margin: 0 0 16px;
+  font-size: clamp(3.1rem, 9vw, 6.2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  background: linear-gradient(135deg, #ffffff 15%, #cfe7ff 58%, #7cc4ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-sub {
+  margin: 0 0 32px;
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 48ch;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hero-btn-primary {
+  background: linear-gradient(135deg, #3a7bd5, #569ef8);
+  border-color: rgba(189, 224, 255, 0.7);
+  color: #ffffff;
+  box-shadow: 0 10px 28px rgba(58, 123, 213, 0.38);
+}
+
+.hero-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(86, 158, 248, 0.5);
+}
+
+.hero-btn-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.hero-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-2px);
+}
+
+.scroll-cue {
+  position: absolute;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.scroll-arrow {
+  font-size: 1.15rem;
+  animation: bounceDown 1.7s ease-in-out infinite;
+}
+
+@keyframes bounceDown {
+  0%, 100% { transform: translateY(0); opacity: 0.65; }
+  50% { transform: translateY(6px); opacity: 1; }
+}
+
+/* ==========================================================================
+   Section 2: Infinite Frosted-Glass Gallery
+   ========================================================================== */
+#gallery-section {
+  position: relative;
+  height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: radial-gradient(circle at 50% 40%, #0b0e16 0%, #000000 72%);
+}
+
+#wall {
+  position: absolute;
   inset: 0;
   touch-action: none;
   cursor: grab;
@@ -117,9 +332,9 @@ html, body {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
 }
 
-/* Floating HUD header (bottom-left) */
-header {
-  position: fixed;
+/* Floating HUD inside Gallery Section */
+.gallery-hud {
+  position: absolute;
   left: 16px;
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   z-index: 10;
@@ -132,7 +347,8 @@ header {
   border-radius: 14px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 10px 14px;
   max-width: calc(100vw - 32px);
 }
 
@@ -140,16 +356,22 @@ header {
   pointer-events: none;
 }
 
-header h1 {
-  font-size: 1.05rem;
+.gallery-hud h2 {
+  font-size: 1.02rem;
   margin: 0;
   letter-spacing: -0.01em;
 }
 
-header p {
+.gallery-hud p {
   margin: 2px 0 0;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--muted);
+}
+
+.hud-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .hud-link {
@@ -162,9 +384,11 @@ header p {
   border: 1px solid rgba(255, 255, 255, 0.24);
   color: #ffffff;
   text-decoration: none;
-  font-size: 0.8rem;
+  font: inherit;
+  font-size: 0.78rem;
   font-weight: 600;
   white-space: nowrap;
+  cursor: pointer;
   transition: background 0.16s ease, transform 0.16s ease;
 }
 
@@ -279,20 +503,73 @@ dialog::backdrop {
 .dlg-btn-primary:hover {
   background: #4b8ce6;
 }
+
+@media (max-width: 640px) {
+  .hero-orb {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #page { scroll-behavior: auto; }
+  .hero-orb, .scroll-arrow { animation: none; }
+}
 </style>
 </head>
 <body>
-<main id="wall" tabindex="0" aria-label="Arwin's infinite project gallery. Drag, scroll, or use arrow keys to explore."></main>
+<div id="page">
+  <!-- Section 1: Title Page -->
+  <section id="hero" aria-label="Welcome">
+    <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+    <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
 
-<header>
-  <div class="hud-text">
-    <h1>Arwin's Infinite Gallery</h1>
-    <p>Drag, scroll, or use arrow keys · Tap any tile to explore</p>
-  </div>
-  <a class="hud-link" href="https://github.com/Secretscythe" target="_blank" rel="noopener noreferrer">
-    @Secretscythe ↗
-  </a>
-</header>
+    <div class="hero-inner">
+      <div class="hero-kicker">
+        <span class="hero-dot" aria-hidden="true"></span>
+        <span>Personal Portfolio · @Secretscythe</span>
+      </div>
+
+      <h1 class="hero-title">Arwin</h1>
+
+      <p class="hero-sub">
+        Student developer &amp; maker building Python apps, web tools, and
+        Arduino hardware. Scroll down to explore my infinite project gallery.
+      </p>
+
+      <div class="hero-actions">
+        <button class="hero-btn hero-btn-primary" type="button" id="enter-gallery">
+          Explore Gallery ↓
+        </button>
+        <a class="hero-btn hero-btn-ghost" href="https://github.com/Secretscythe" target="_blank" rel="noopener noreferrer">
+          GitHub Profile ↗
+        </a>
+      </div>
+    </div>
+
+    <button class="scroll-cue" type="button" id="scroll-cue" aria-label="Scroll down to gallery">
+      <span>Scroll down to explore</span>
+      <span class="scroll-arrow" aria-hidden="true">↓</span>
+    </button>
+  </section>
+
+  <!-- Section 2: Infinite Gallery -->
+  <section id="gallery-section" aria-label="Infinite project gallery">
+    <main id="wall" tabindex="0" aria-label="Arwin's infinite project gallery. Drag, scroll, or use arrow keys to explore."></main>
+
+    <div class="gallery-hud">
+      <div class="hud-text">
+        <h2>Arwin's Infinite Gallery</h2>
+        <p>Drag, scroll, or use arrow keys · Tap any tile to view</p>
+      </div>
+      <div class="hud-actions">
+        <button class="hud-link" type="button" id="back-to-top">↑ Top</button>
+        <a class="hud-link" href="https://github.com/Secretscythe" target="_blank" rel="noopener noreferrer">
+          @Secretscythe ↗
+        </a>
+      </div>
+    </div>
+  </section>
+</div>
 
 <dialog id="view">
   <div id="dlg-content"></div>
@@ -395,9 +672,22 @@ function makeSvg(item, seed) {
   return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${item.title}"><rect width="100" height="100" fill="${p[0]}"/>${shapes}</svg>`;
 }
 
+const page = document.getElementById("page");
+const hero = document.getElementById("hero");
+const gallerySection = document.getElementById("gallery-section");
 const wall = document.getElementById("wall");
 const dlg = document.getElementById("view");
 const dlgContent = document.getElementById("dlg-content");
+
+document.getElementById("enter-gallery").addEventListener("click", () => {
+  gallerySection.scrollIntoView({ behavior: "smooth" });
+});
+document.getElementById("scroll-cue").addEventListener("click", () => {
+  gallerySection.scrollIntoView({ behavior: "smooth" });
+});
+document.getElementById("back-to-top").addEventListener("click", () => {
+  hero.scrollIntoView({ behavior: "smooth" });
+});
 
 const CW = 250;
 const CH = 290;
@@ -508,7 +798,10 @@ function glide() {
 addEventListener("pointerup", up);
 addEventListener("pointercancel", up);
 
+// Only hijack wheel when the gallery section is snapped into view
 wall.addEventListener("wheel", (e) => {
+  const inGallery = page.scrollTop >= gallerySection.offsetTop - 8;
+  if (!inGallery) return;
   e.preventDefault();
   move(-e.deltaX, -e.deltaY);
 }, { passive: false });
@@ -527,7 +820,6 @@ wall.onkeydown = (e) => {
   }
 };
 
-// Close dialog when clicking backdrop
 dlg.addEventListener("click", (e) => {
   if (e.target === dlg) dlg.close();
 });
