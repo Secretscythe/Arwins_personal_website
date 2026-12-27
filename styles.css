@@ -300,8 +300,6 @@ button {
   grid-template-columns: repeat(5, var(--px));
   grid-template-rows: repeat(7, var(--px));
   gap: 3px;
-  will-change: transform;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pixel-cell {
@@ -314,6 +312,7 @@ button {
 .pixel-cell.on {
   background: var(--lime);
   box-shadow: 0 0 10px rgba(191, 255, 0, 0.78);
+  will-change: transform;
 }
 
 .hero-intro {

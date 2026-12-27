@@ -56,7 +56,7 @@
   };
 
   const pixelNameEl = document.getElementById("pixel-name");
-  const letterEls = [];
+  const particles = [];
 
   if (pixelNameEl) {
     pixelNameEl.setAttribute("aria-label", CONFIG.name);
@@ -68,31 +68,151 @@
       for (const row of grid) {
         for (let i = 0; i < row.length; i++) {
           const cell = document.createElement("span");
-          cell.className = row[i] === "1" ? "pixel-cell on" : "pixel-cell";
+          const isOn = row[i] === "1";
+          cell.className = isOn ? "pixel-cell on" : "pixel-cell";
           lEl.appendChild(cell);
+          if (isOn) {
+            particles.push({ el: cell, bx: 0, by: 0, x: 0, y: 0, vx: 0, vy: 0 });
+          }
         }
       }
       pixelNameEl.appendChild(lEl);
-      letterEls.push(lEl);
     }
   }
 
-  // Per-letter subtle ripple wave distortion (stays completely readable)
-  let distortTimer = null;
-  function rippleDistortLetters(nx, ny, strength) {
-    if (reducedMotion || !letterEls.length) return;
-    letterEls.forEach((el, idx) => {
-      const phase = idx * 0.65 + nx * 4.0;
-      const dy = Math.sin(phase) * 3.8 * strength;
-      const skew = Math.cos(phase) * 2.2 * strength;
-      el.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) skewX(${skew.toFixed(1)}deg)`;
-    });
-    clearTimeout(distortTimer);
-    distortTimer = setTimeout(() => {
-      letterEls.forEach((el) => {
-        el.style.transform = "translate3d(0, 0, 0) skewX(0deg)";
-      });
-    }, 220);
+  // Interactive Particle Physics for each glowing lime square
+  const REPEL_RADIUS = isPhone ? 78 : 104;
+  const MAX_PUSH = isPhone ? 34 : 48;
+  const SPRING_K = 195;   // spring stiffness
+  const DAMPING = 14.5;   // underdamped for smooth easing + slight overshoot
+
+  let ptrX = -9999;
+  let ptrY = -9999;
+  let ptrActive = false;
+  let particleRaf = null;
+  let lastParticleTs = 0;
+
+  function measureParticles() {
+    if (!hero || !particles.length) return;
+    const hRect = hero.getBoundingClientRect();
+    for (const p of particles) {
+      const r = p.el.getBoundingClientRect();
+      // Subtract current offset so bx/by always stay true resting positions
+      p.bx = r.left - hRect.left + r.width * 0.5 - p.x;
+      p.by = r.top - hRect.top + r.height * 0.5 - p.y;
+    }
+  }
+
+  function wakeParticles() {
+    if (reducedMotion || !particles.length || particleRaf !== null) return;
+    lastParticleTs = performance.now();
+    particleRaf = requestAnimationFrame(stepParticles);
+  }
+
+  function stepParticles(now) {
+    const dt = Math.min(0.032, Math.max(0.004, (now - lastParticleTs) / 1000));
+    lastParticleTs = now;
+
+    let moving = false;
+
+    for (const p of particles) {
+      let tx = 0;
+      let ty = 0;
+
+      if (ptrActive) {
+        const dx = p.bx - ptrX;
+        const dy = p.by - ptrY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < REPEL_RADIUS) {
+          const falloff = 1 - dist / REPEL_RADIUS;
+          const push = falloff * falloff * MAX_PUSH;
+          const inv = dist > 0.001 ? 1 / dist : 1;
+          tx = dx * inv * push;
+          ty = dy * inv * push;
+        }
+      }
+
+      const ax = (tx - p.x) * SPRING_K - p.vx * DAMPING;
+      const ay = (ty - p.y) * SPRING_K - p.vy * DAMPING;
+
+      p.vx += ax * dt;
+      p.vy += ay * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+
+      if (
+        tx === 0 &&
+        ty === 0 &&
+        Math.abs(p.x) < 0.04 &&
+        Math.abs(p.y) < 0.04 &&
+        Math.abs(p.vx) < 0.04 &&
+        Math.abs(p.vy) < 0.04
+      ) {
+        p.x = 0;
+        p.y = 0;
+        p.vx = 0;
+        p.vy = 0;
+        p.el.style.transform = "";
+      } else {
+        moving = true;
+        p.el.style.transform = `translate3d(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px, 0)`;
+      }
+    }
+
+    if (moving || ptrActive) {
+      particleRaf = requestAnimationFrame(stepParticles);
+    } else {
+      particleRaf = null;
+    }
+  }
+
+  if (!reducedMotion && hero && particles.length) {
+    // Measure resting positions after layout settles
+    requestAnimationFrame(measureParticles);
+    window.addEventListener("resize", measureParticles);
+
+    const updatePointer = (clientX, clientY) => {
+      const hRect = hero.getBoundingClientRect();
+      ptrX = clientX - hRect.left;
+      ptrY = clientY - hRect.top;
+      ptrActive = true;
+      wakeParticles();
+    };
+
+    const clearPointer = () => {
+      ptrActive = false;
+      ptrX = -9999;
+      ptrY = -9999;
+      wakeParticles();
+    };
+
+    hero.addEventListener("pointermove", (e) => updatePointer(e.clientX, e.clientY));
+    hero.addEventListener("pointerdown", (e) => updatePointer(e.clientX, e.clientY));
+    hero.addEventListener("pointerleave", clearPointer);
+    window.addEventListener("pointerup", clearPointer);
+    window.addEventListener("pointercancel", clearPointer);
+
+    // Touch fallback for mobile browsers where pointermove may pause during touch
+    hero.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      },
+      { passive: true }
+    );
+    hero.addEventListener(
+      "touchmove",
+      (e) => {
+        if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      },
+      { passive: true }
+    );
+    hero.addEventListener("touchend", clearPointer, { passive: true });
+    hero.addEventListener("touchcancel", clearPointer, { passive: true });
+  }
+
+  function rippleDistortLetters() {
+    // Handled directly by per-square spring particle physics
   }
 
   // ------------------------------------------------------------------------
