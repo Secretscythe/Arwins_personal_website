@@ -1,85 +1,75 @@
 /**
- * Arwin's Projects — Edit this single file to add, update, or reorder gallery tiles.
+ * Arwin's Projects — Edit this single file to add real projects.
+ * Currently populated with clearly labeled "In progress" placeholder tiles.
+ *
+ * Fields:
+ *   title       (string)  Project name shown on hover/tap and in the modal
+ *   category    (string)  Short uppercase tag
+ *   status      (string)  e.g. "In progress"
+ *   description (string)  Short description shown in the modal
+ *   image       (string)  Optional image path (e.g. "assets/project1.png"). Leave "" for geometric placeholder.
+ *   url         (string)  Optional repository or demo URL. Leave "" to hide the link button.
+ *   pattern     (number)  0–3 dark geometric placeholder motif
  */
 window.PROJECTS = [
   {
-    title: "MedLoop",
-    category: "Health Tech",
-    year: "2026",
-    description:
-      "A medicine waste reduction platform connecting donors, buyers, drivers, and admins with two-stage photo verification so sealed, in-date medicine never goes to waste.",
-    image: "",
-    url: "https://github.com/Secretscythe/medicine-waste-reduction",
-    pattern: 0,
-  },
-  {
-    title: "Arduino Rover",
+    title: "Project 01",
     category: "Robotics",
-    year: "2026",
+    status: "In progress",
     description:
-      "Hands-on microcontroller prototypes, ultrasonic obstacle avoidance circuits, and embedded C++ sketches built on Arduino boards.",
+      "[Placeholder] Autonomous Arduino robotics build currently in progress. Replace this entry in projects.js when ready.",
     image: "",
-    url: "https://github.com/Secretscythe/Arduino_projects",
-    pattern: 1,
-  },
-  {
-    title: "Monthly Expense",
-    category: "Finance Tool",
-    year: "2025",
-    description:
-      "A personal monthly expense tracker for logging everyday spending, categorizing budgets, and spotting trends without clutter.",
-    image: "",
-    url: "https://github.com/Secretscythe/Monthly_expense",
-    pattern: 2,
-  },
-  {
-    title: "Web Calculator",
-    category: "Web Utility",
-    year: "2025",
-    description:
-      "A crisp, keyboard-friendly browser calculator built with vanilla HTML, CSS, and JavaScript for fast everyday math.",
-    image: "",
-    url: "https://github.com/Secretscythe/web-calculator",
-    pattern: 3,
-  },
-  {
-    title: "Report Card Gen",
-    category: "Education",
-    year: "2025",
-    description:
-      "An automated student grade report card generator that calculates averages, assigns letter grades, and formats clean summaries.",
-    image: "",
-    url: "https://github.com/Secretscythe/student-grade-report-card-generator",
-    pattern: 1,
-  },
-  {
-    title: "SummerDevs",
-    category: "Collaboration",
-    year: "2025",
-    description:
-      "Team software builds, rapid prototypes, and collaborative coding experiments shipped alongside SummerDevs.",
-    image: "",
-    url: "https://github.com/Secretscythe/SummerDevs_Projects",
+    url: "",
     pattern: 0,
   },
   {
-    title: "Sensor Array",
-    category: "Hardware Lab",
-    year: "2026",
+    title: "Project 02",
+    category: "Embedded",
+    status: "In progress",
     description:
-      "Experimental breadboard modules pairing distance, light, and temperature sensors with real-time serial logging.",
+      "[Placeholder] Sensor array and microcontroller prototype currently in progress.",
     image: "",
-    url: "https://github.com/Secretscythe/Arduino_projects",
+    url: "",
+    pattern: 1,
+  },
+  {
+    title: "Project 03",
+    category: "Software",
+    status: "In progress",
+    description:
+      "[Placeholder] Interactive software tool currently in progress.",
+    image: "",
+    url: "",
+    pattern: 2,
+  },
+  {
+    title: "Project 04",
+    category: "Hardware",
+    status: "In progress",
+    description:
+      "[Placeholder] Custom circuit and mechanical prototype currently in progress.",
+    image: "",
+    url: "",
     pattern: 3,
   },
   {
-    title: "WebGL Portfolio",
-    category: "Creative Code",
-    year: "2026",
+    title: "Project 05",
+    category: "Web & 3D",
+    status: "In progress",
     description:
-      "This interactive Three.js robotics hero and infinite 2D project gallery built with custom GLSL liquid shaders.",
+      "[Placeholder] Interactive 3D and WebGL experiment currently in progress.",
     image: "",
-    url: "https://github.com/Secretscythe/Arwins_personal_website",
-    pattern: 2,
+    url: "",
+    pattern: 1,
+  },
+  {
+    title: "Project 06",
+    category: "Automation",
+    status: "In progress",
+    description:
+      "[Placeholder] Python automation and control utility currently in progress.",
+    image: "",
+    url: "",
+    pattern: 0,
   },
 ];

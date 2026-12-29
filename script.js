@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Section Navigation, Infinite 2D Gallery & Contact Actions
-   Strict 3-color palette: #050505, #F2F2EA, #BFFF00
+   Section Navigation, Infinite 2D Gallery & Contact Fallbacks
+   Strict 3-color palette: #050505, #F2F2EA, #FF6A1F
    ========================================================================== */
 
 (function () {
@@ -16,8 +16,11 @@
   const modal = document.getElementById("project-modal");
   const modalBody = document.getElementById("modal-body");
 
-  function scrollToSection(el) {
+  function scrollToSection(el, withWipe = false) {
     if (!el) return;
+    if (withWipe && window.PFX && typeof window.PFX.playSectionWipe === "function") {
+      window.PFX.playSectionWipe();
+    }
     el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }
 
@@ -25,37 +28,70 @@
     btn.addEventListener("click", () => {
       const id = btn.getAttribute("data-nav-target");
       const target = document.getElementById(id);
-      scrollToSection(target);
+      scrollToSection(target, true);
       if (id === "gallery" && wall) {
-        setTimeout(() => wall.focus({ preventScroll: true }), 260);
+        setTimeout(() => wall.focus({ preventScroll: true }), 280);
       }
     });
   });
 
+  // Copy Email with iframe-safe fallback + PixelFX burst
   const copyEmailBtn = document.getElementById("copy-email-btn");
+  const copyFallbackInput = document.getElementById("copy-fallback-input");
+
   if (copyEmailBtn) {
     copyEmailBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText("arwin.racha@gmail.com");
+      const email = "arwin.racha@gmail.com";
+      let copied = false;
+
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(email);
+          copied = true;
+        } catch {
+          copied = false;
+        }
+      }
+
+      if (!copied && copyFallbackInput) {
+        try {
+          copyFallbackInput.hidden = false;
+          copyFallbackInput.select();
+          copyFallbackInput.setSelectionRange(0, email.length);
+          copied = document.execCommand("copy");
+          if (copied) copyFallbackInput.hidden = true;
+        } catch {
+          copied = false;
+        }
+      }
+
+      if (window.PFX && typeof window.PFX.playCopyBurst === "function") {
+        window.PFX.playCopyBurst(copyEmailBtn);
+      }
+
+      if (copied) {
         copyEmailBtn.textContent = "Copied";
         setTimeout(() => {
           copyEmailBtn.textContent = "Copy";
         }, 1600);
-      } catch {
-        copyEmailBtn.textContent = "arwin.racha@gmail.com";
+      } else if (copyFallbackInput) {
+        copyFallbackInput.hidden = false;
+        copyFallbackInput.focus();
+        copyFallbackInput.select();
+        copyEmailBtn.textContent = "Select & Copy";
       }
     });
   }
 
-  // Infinite 2D Wrapping Project Gallery
+  // Infinite 2D Wrapping Project Gallery (strictly #050505 / #F2F2EA / #FF6A1F)
   const projects = Array.isArray(window.PROJECTS) && window.PROJECTS.length
     ? window.PROJECTS
     : [
         {
-          title: "Sample Project",
+          title: "Project 01",
           category: "Robotics",
-          year: "2026",
-          description: "Add projects in projects.js to populate the gallery.",
+          status: "In progress",
+          description: "[Placeholder] Add projects in projects.js.",
           image: "",
           url: "",
           pattern: 0,
@@ -65,24 +101,24 @@
   function makePlaceholderSvg(project, seed) {
     const pat = (Number(project.pattern || 0) + seed) % 4;
     const black = "#050505";
-    const s1 = "#111110";
-    const s2 = "#1c1c1a";
+    const s1 = "#110e0d";
+    const s2 = "#1d1714";
     const edge = "rgba(242,242,234,0.2)";
-    const lime = "#bfff00";
+    const orange = "#ff6a1f";
 
     const motifs = [
       `<circle cx="50" cy="48" r="28" fill="${s1}" stroke="${edge}" stroke-width="1" stroke-dasharray="3 3"/>
-       <circle cx="50" cy="48" r="10" fill="${s2}" stroke="${lime}" stroke-width="1"/>
+       <circle cx="50" cy="48" r="10" fill="${s2}" stroke="${orange}" stroke-width="1"/>
        <line x1="12" y1="84" x2="88" y2="84" stroke="${edge}" stroke-width="1" stroke-dasharray="3 3"/>`,
       `<rect x="16" y="18" width="68" height="44" rx="6" fill="${s1}" stroke="${edge}" stroke-width="1"/>
-       <circle cx="36" cy="40" r="7" fill="${s2}" stroke="${lime}" stroke-width="1"/>
-       <circle cx="64" cy="40" r="7" fill="${s2}" stroke="${lime}" stroke-width="1"/>
+       <circle cx="36" cy="40" r="7" fill="${s2}" stroke="${orange}" stroke-width="1"/>
+       <circle cx="64" cy="40" r="7" fill="${s2}" stroke="${orange}" stroke-width="1"/>
        <rect x="28" y="72" width="44" height="8" rx="4" fill="${s2}"/>`,
       `<path d="M12 86 L44 26 L74 86 Z" fill="${s1}" stroke="${edge}" stroke-width="1"/>
        <path d="M42 86 L68 42 L92 86 Z" fill="${s2}"/>
-       <circle cx="74" cy="24" r="5" fill="${lime}"/>`,
+       <circle cx="74" cy="24" r="5" fill="${orange}"/>`,
       `<rect x="14" y="16" width="32" height="32" rx="4" fill="${s1}" stroke="${edge}" stroke-width="1"/>
-       <rect x="54" y="16" width="32" height="32" rx="16" fill="${s2}" stroke="${lime}" stroke-width="0.9"/>
+       <rect x="54" y="16" width="32" height="32" rx="16" fill="${s2}" stroke="${orange}" stroke-width="0.9"/>
        <rect x="14" y="56" width="72" height="24" rx="12" fill="${s1}" stroke="${edge}" stroke-width="1" stroke-dasharray="3 3"/>`,
     ][pat];
 
@@ -100,15 +136,18 @@
   }
 
   function openModal(project, mediaHtml) {
-    const linkBtn = project.url
-      ? `<a class="pill-btn pill-btn-lime" href="${project.url}" target="_blank" rel="noopener noreferrer">Open Repo ↗</a>`
+    // Hide repo link cleanly if url is empty
+    const hasUrl = Boolean(project.url && project.url.trim());
+    const linkBtn = hasUrl
+      ? `<a class="pill-btn pill-btn-accent" href="${project.url}" target="_blank" rel="noopener noreferrer">Open Repo ↗</a>`
       : "";
+    const statusLabel = project.status ? ` · ${project.status}` : "";
 
     modalBody.innerHTML = `
       <div class="modal-media">${mediaHtml}</div>
       <div class="modal-head">
         <h3 class="modal-title">${project.title}</h3>
-        <span class="mono-label">${project.category} · ${project.year}</span>
+        <span class="mono-label">${project.category}${statusLabel}</span>
       </div>
       <p class="modal-desc">${project.description}</p>
       <div class="modal-actions">
@@ -118,7 +157,11 @@
         </form>
       </div>
     `;
-    modal.showModal();
+    if (typeof modal.showModal === "function") {
+      modal.showModal();
+    } else {
+      modal.setAttribute("open", "");
+    }
   }
 
   if (modal) {
@@ -157,6 +200,9 @@
         const w = 196 + (idx % 3) * 18;
         const h = 212 + (idx % 4) * 20;
         const mediaHtml = renderMedia(project, seed);
+        const badgeHtml = project.status
+          ? `<span class="tile-status-badge">${project.status}</span>`
+          : "";
 
         el.style.width = `${w}px`;
         el.style.height = `${h}px`;
@@ -164,8 +210,9 @@
         el.innerHTML = `
           <div class="tile-media">
             ${mediaHtml}
+            ${badgeHtml}
             <div class="tile-overlay">
-              <span class="tile-meta">${project.category} · ${project.year}</span>
+              <span class="tile-meta">${project.category}</span>
               <span class="tile-title">${project.title}</span>
               <span class="tile-cue">Tap to view</span>
             </div>
@@ -268,14 +315,14 @@
         if (mostlyVertical && e.deltaY < 0) {
           if (wheelDepth <= 0) {
             lockTransition();
-            scrollToSection(aboutSection);
+            scrollToSection(aboutSection, true);
             return;
           }
           wheelDepth = Math.max(0, wheelDepth + e.deltaY);
         } else if (mostlyVertical && e.deltaY > 0) {
           if (wheelDepth >= MAX_WHEEL_DEPTH) {
             lockTransition();
-            scrollToSection(contactSection);
+            scrollToSection(contactSection, true);
             return;
           }
           wheelDepth = Math.min(MAX_WHEEL_DEPTH, wheelDepth + e.deltaY);
@@ -301,7 +348,7 @@
     wall.addEventListener("keydown", (e) => {
       if (e.key === "Home") {
         e.preventDefault();
-        scrollToSection(heroSection);
+        scrollToSection(heroSection, true);
         return;
       }
       const step = 88;

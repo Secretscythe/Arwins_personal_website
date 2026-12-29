@@ -1,29 +1,26 @@
 /* ==========================================================================
-   Three.js WebGL Liquid Robotics Hero + Interactive 3D Voxel Particle Arduino
-   Strict 3-color palette: #050505 (black), #F2F2EA (off-white), #BFFF00 (lime)
+   Three.js WebGL Liquid Robotics Hero + 28,000-Cube Voxel Particle Arduino
+   Strict 3-color palette: #050505 (black), #F2F2EA (off-white), #FF6A1F (orange)
    ========================================================================== */
 
 (function () {
-  // Clearly marked placeholders — replace with your own info anytime
   const CONFIG = {
-    name: "ARWIN", // [PLACEHOLDER: your name]
-    intro: "[One-line intro: robotics maker, Python developer, and Arduino builder.]",
-    contactEmail: "arwin.racha@gmail.com", // [PLACEHOLDER: your email]
+    name: "ARWIN",
+    intro: "[Placeholder: one-line robotics & software intro]",
+    contactEmail: "arwin.racha@gmail.com",
   };
 
   const hero = document.getElementById("hero");
   const canvas = document.getElementById("webgl-canvas");
   const introEl = document.getElementById("hero-intro");
-  const contactLink = document.getElementById("nav-contact");
 
   if (introEl) introEl.textContent = CONFIG.intro;
-  if (contactLink) contactLink.setAttribute("href", `mailto:${CONFIG.contactEmail}`);
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isPhone = window.innerWidth <= 768;
 
   // ------------------------------------------------------------------------
-  // 1. Pixel-Tile Particle Lettering for Name (5x7 glowing #BFFF00 squares)
+  // 1. Pixel-Tile Particle Name "ARWIN" (5x7 rounded #FF6A1F squares)
   // ------------------------------------------------------------------------
   const FONT_5X7 = {
     A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
@@ -59,7 +56,6 @@
   const particles = [];
 
   if (pixelNameEl) {
-    pixelNameEl.setAttribute("aria-label", CONFIG.name);
     for (const ch of CONFIG.name.toUpperCase()) {
       const grid = FONT_5X7[ch] || FONT_5X7[" "];
       const lEl = document.createElement("div");
@@ -228,7 +224,8 @@
     return;
   }
 
-  const maxDpr = isPhone ? 1.25 : 1.75;
+  // Cap devicePixelRatio at 2 (1.5 on phones)
+  const maxDpr = isPhone ? 1.5 : 2.0;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
   renderer.setSize(hero.clientWidth, hero.clientHeight, false);
   renderer.setClearColor(0x050505, 1);
@@ -246,7 +243,7 @@
   camera.position.set(0, 8.6, 2.55);
   camera.lookAt(0, 0.28, -0.08);
 
-  // Strict 3-color lighting: off-white (#F2F2EA) + electric lime (#BFFF00)
+  // Strict 3-color lighting: off-white (#F2F2EA) + orange (#FF6A1F)
   scene.add(new THREE.AmbientLight(0xf2f2ea, 0.34));
 
   const keyLight = new THREE.DirectionalLight(0xf2f2ea, 1.85);
@@ -266,7 +263,7 @@
   }
   scene.add(keyLight);
 
-  const rimLight = new THREE.PointLight(0xbfff00, 3.6, 16, 1.5);
+  const rimLight = new THREE.PointLight(0xff6a1f, 3.8, 16, 1.5);
   rimLight.position.set(-3.2, 3.4, -2.4);
   scene.add(rimLight);
 
@@ -275,7 +272,7 @@
   scene.add(fillLight);
 
   // ------------------------------------------------------------------------
-  // 3. Ripple Ring Buffer & Custom GLSL Glossy Black Liquid Tank
+  // 3. Ripple Ring Buffer & Custom GLSL Glossy Black Liquid Tank (#FF6A1F)
   // ------------------------------------------------------------------------
   const MAX_RIPPLES = isPhone ? 10 : 18;
   const rippleData = [];
@@ -375,9 +372,10 @@
       float pcb = circuitGrid(refrUv);
       float centerGlow = 1.0 - smoothstep(0.15, 0.64, length(vUv - 0.5));
 
+      // Strict 3-color palette: #050505, #F2F2EA, #FF6A1F
       vec3 black = vec3(0.02, 0.02, 0.02);
       vec3 offwhite = vec3(0.949, 0.949, 0.918);
-      vec3 lime = vec3(0.749, 1.0, 0.0);
+      vec3 orange = vec3(1.0, 0.4157, 0.1216);
 
       vec3 lDir = normalize(vec3(0.42, 0.88, 0.34));
       vec3 hVec = normalize(lDir + viewDir);
@@ -389,9 +387,9 @@
       float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 3.0);
 
       vec3 col = black;
-      col += lime * pcb * (0.09 + 0.13 * centerGlow);
+      col += orange * pcb * (0.10 + 0.14 * centerGlow);
       col += offwhite * spec * 0.72;
-      col += lime * (crest * (0.5 + 0.45 * fresnel) + softBloom);
+      col += orange * (crest * (0.52 + 0.45 * fresnel) + softBloom);
 
       float vig = smoothstep(0.84, 0.24, length(vUv - 0.5));
       col *= (0.42 + 0.58 * vig);
@@ -411,7 +409,6 @@
   liquidMesh.rotation.x = -Math.PI / 2;
   scene.add(liquidMesh);
 
-  // Subtle shadow-catcher plane just above liquid for soft 3D shadow under the voxel Arduino
   if (!isPhone) {
     const shadowCatcher = new THREE.Mesh(
       new THREE.PlaneGeometry(10, 8),
@@ -424,14 +421,11 @@
   }
 
   // ------------------------------------------------------------------------
-  // 4. Interactive 3D Voxel Particle Arduino Uno (MeshSurfaceSampler-style)
-  //    28,000 tiny cubes on desktop/laptop, 11,000 on phones.
-  //    Shades of #050505 (black), #F2F2EA (off-white metal/lettering), #BFFF00 (LEDs/traces).
+  // 4. Interactive 3D Voxel Particle Arduino Uno (28,000 desktop / 11,000 phone)
   // ------------------------------------------------------------------------
   const VOXEL_TOTAL = isPhone ? 11000 : 28000;
   const CUBE_SIZE = isPhone ? 0.034 : 0.0245;
 
-  // Area-weighted triangle surface sampler (mirrors Three.js MeshSurfaceSampler)
   function sampleGeometrySurface(geo, matrix, count, outPos, offsetIdx) {
     const posAttr = geo.attributes.position;
     const idxAttr = geo.index;
@@ -464,7 +458,6 @@
     const pt = new THREE.Vector3();
     for (let s = 0; s < count; s++) {
       const r = Math.random() * totalArea;
-      // Binary search triangle by cumulative area
       let lo = 0;
       let hi = triCount - 1;
       while (lo < hi) {
@@ -499,7 +492,6 @@
     }
   }
 
-  // Build detailed Arduino Uno sub-parts with explicit small-part cube budgets
   function buildArduinoParts() {
     const parts = [];
     const addPart = (geo, x, y, z, rx, ry, rz, weight, colorHex, isEmissive = 0) => {
@@ -509,35 +501,33 @@
       parts.push({ geo, matrix: m, weight, colorHex, isEmissive });
     };
 
-    // 1. Main PCB slab (matte dark charcoal)
-    addPart(new THREE.BoxGeometry(3.45, 0.12, 2.38), 0, 0, 0, 0, 0, 0, 0.28, 0x161614, 0);
-    // Mounting holes rings (off-white metal)
+    // 1. Main PCB slab + mounting rings
+    addPart(new THREE.BoxGeometry(3.45, 0.12, 2.38), 0, 0, 0, 0, 0, 0, 0.28, 0x161413, 0);
     for (const [hx, hz] of [[-1.5, -1.0], [1.5, -1.0], [1.45, 0.96], [-0.95, 1.0]]) {
       addPart(new THREE.CylinderGeometry(0.09, 0.09, 0.14, 12), hx, 0.005, hz, 0, 0, 0, 0.005, 0xd8d8d0, 0);
     }
 
-    // 2. USB-B Connector (brushed off-white metal + dark interior cavity)
+    // 2. USB-B port
     addPart(new THREE.BoxGeometry(0.76, 0.48, 0.56), -1.42, 0.30, -0.62, 0, 0, 0, 0.09, 0xf2f2ea, 0);
-    addPart(new THREE.BoxGeometry(0.12, 0.32, 0.36), -1.78, 0.30, -0.62, 0, 0, 0, 0.015, 0x080807, 0);
+    addPart(new THREE.BoxGeometry(0.12, 0.32, 0.36), -1.78, 0.30, -0.62, 0, 0, 0, 0.015, 0x080706, 0);
 
-    // 3. DC Barrel Power Jack (matte black housing + off-white metal pin)
-    addPart(new THREE.BoxGeometry(0.68, 0.46, 0.44), -1.46, 0.29, 0.68, 0, 0, 0, 0.055, 0x0f0f0e, 0);
+    // 3. Barrel jack
+    addPart(new THREE.BoxGeometry(0.68, 0.46, 0.44), -1.46, 0.29, 0.68, 0, 0, 0, 0.055, 0x0f0d0c, 0);
     addPart(new THREE.CylinderGeometry(0.055, 0.055, 0.22, 10), -1.72, 0.30, 0.68, 0, 0, Math.PI / 2, 0.008, 0xf2f2ea, 0);
 
-    // 4. ATmega328P DIP Microcontroller + 28 metallic legs
-    addPart(new THREE.BoxGeometry(1.52, 0.20, 0.44), 0.38, 0.16, 0.36, 0, 0, 0, 0.065, 0x0b0b0a, 0);
+    // 4. ATmega328P + 28 metallic legs
+    addPart(new THREE.BoxGeometry(1.52, 0.20, 0.44), 0.38, 0.16, 0.36, 0, 0, 0, 0.065, 0x0b0a09, 0);
     for (let i = 0; i < 14; i++) {
       const px = -0.29 + i * 0.102;
       addPart(new THREE.BoxGeometry(0.042, 0.14, 0.08), px, 0.12, 0.11, 0, 0, 0, 0.0022, 0xf2f2ea, 0);
       addPart(new THREE.BoxGeometry(0.042, 0.14, 0.08), px, 0.12, 0.61, 0, 0, 0, 0.0022, 0xf2f2ea, 0);
     }
 
-    // 5. Digital & Analog Pin Headers (black plastic shrouds + off-white pins)
-    addPart(new THREE.BoxGeometry(1.08, 0.30, 0.17), -0.18, 0.21, -1.02, 0, 0, 0, 0.035, 0x10100f, 0);
-    addPart(new THREE.BoxGeometry(1.02, 0.30, 0.17), 0.96, 0.21, -1.02, 0, 0, 0, 0.035, 0x10100f, 0);
-    addPart(new THREE.BoxGeometry(0.84, 0.30, 0.17), -0.02, 0.21, 1.02, 0, 0, 0, 0.028, 0x10100f, 0);
-    addPart(new THREE.BoxGeometry(0.86, 0.30, 0.17), 0.96, 0.21, 1.02, 0, 0, 0, 0.028, 0x10100f, 0);
-    // Metallic header sockets/pins along top & bottom rows
+    // 5. Pin headers + ICSP 2x3 pins
+    addPart(new THREE.BoxGeometry(1.08, 0.30, 0.17), -0.18, 0.21, -1.02, 0, 0, 0, 0.035, 0x100e0d, 0);
+    addPart(new THREE.BoxGeometry(1.02, 0.30, 0.17), 0.96, 0.21, -1.02, 0, 0, 0, 0.035, 0x100e0d, 0);
+    addPart(new THREE.BoxGeometry(0.84, 0.30, 0.17), -0.02, 0.21, 1.02, 0, 0, 0, 0.028, 0x100e0d, 0);
+    addPart(new THREE.BoxGeometry(0.86, 0.30, 0.17), 0.96, 0.21, 1.02, 0, 0, 0, 0.028, 0x100e0d, 0);
     for (let i = 0; i < 16; i++) {
       const hx = -0.66 + i * 0.142;
       addPart(new THREE.BoxGeometry(0.045, 0.06, 0.045), hx, 0.37, -1.02, 0, 0, 0, 0.0014, 0xf2f2ea, 0);
@@ -546,7 +536,6 @@
       const hx = -0.36 + i * 0.156;
       addPart(new THREE.BoxGeometry(0.045, 0.06, 0.045), hx, 0.37, 1.02, 0, 0, 0, 0.0014, 0xf2f2ea, 0);
     }
-    // ICSP 2x3 metallic pin header (right edge)
     for (let r = 0; r < 2; r++) {
       for (let c = 0; c < 3; c++) {
         addPart(
@@ -562,20 +551,17 @@
       }
     }
 
-    // 6. Electrolytic Capacitors (2x brushed off-white cans), Crystal, Voltage Regulator, Reset Button
+    // 6. Capacitors, crystal, regulator, USB-serial chip, reset button
     addPart(new THREE.CylinderGeometry(0.14, 0.14, 0.32, 16), -0.88, 0.22, 0.60, 0, 0, 0, 0.026, 0xf2f2ea, 0);
     addPart(new THREE.CylinderGeometry(0.14, 0.14, 0.32, 16), -0.54, 0.22, 0.72, 0, 0, 0, 0.026, 0xf2f2ea, 0);
-    addPart(new THREE.BoxGeometry(0.28, 0.14, 0.24), -1.02, 0.13, 0.26, 0, 0, 0, 0.015, 0x10100f, 0);
+    addPart(new THREE.BoxGeometry(0.28, 0.14, 0.24), -1.02, 0.13, 0.26, 0, 0, 0, 0.015, 0x100e0d, 0);
     addPart(new THREE.BoxGeometry(0.18, 0.05, 0.16), -1.02, 0.22, 0.26, 0, 0, 0, 0.008, 0xf2f2ea, 0);
-    // 16MHz metallic crystal oscillator
     addPart(new THREE.CylinderGeometry(0.085, 0.085, 0.34, 14), -0.56, 0.15, -0.05, 0, 0, Math.PI / 2, 0.018, 0xf2f2ea, 0);
-    // ATmega16U2 USB-serial QFN chip
-    addPart(new THREE.BoxGeometry(0.32, 0.09, 0.32), -0.78, 0.11, -0.55, 0, Math.PI / 4, 0, 0.014, 0x0b0b0a, 0);
-    // Tactile Reset Switch (metallic frame + glowing lime button cap)
+    addPart(new THREE.BoxGeometry(0.32, 0.09, 0.32), -0.78, 0.11, -0.55, 0, Math.PI / 4, 0, 0.014, 0x0b0a09, 0);
     addPart(new THREE.BoxGeometry(0.26, 0.14, 0.26), -1.24, 0.13, -0.98, 0, 0, 0, 0.016, 0xf2f2ea, 0);
-    addPart(new THREE.CylinderGeometry(0.075, 0.075, 0.12, 12), -1.24, 0.23, -0.98, 0, 0, 0, 0.012, 0xbfff00, 1);
+    addPart(new THREE.CylinderGeometry(0.075, 0.075, 0.12, 12), -1.24, 0.23, -0.98, 0, 0, 0, 0.012, 0xff6a1f, 1);
 
-    // 7. Glowing Electric Lime PCB Traces & Perimeter Bus
+    // 7. Orange PCB traces
     const traceDefs = [
       [3.42, 0.022, 0.032, 0, 0.068, -1.16],
       [3.42, 0.022, 0.032, 0, 0.068, 1.16],
@@ -587,12 +573,11 @@
       [0.88, 0.022, 0.032, 0.65, 0.068, -0.14],
     ];
     for (const [w, h, d, tx, ty, tz] of traceDefs) {
-      addPart(new THREE.BoxGeometry(w, h, d), tx, ty, tz, 0, 0, 0, 0.011, 0xbfff00, 1);
+      addPart(new THREE.BoxGeometry(w, h, d), tx, ty, tz, 0, 0, 0, 0.011, 0xff6a1f, 1);
     }
 
-    // 8. Off-white Silkscreen "UNO" Lettering on the PCB
-    const unoLetters = ["U", "N", "O"];
-    unoLetters.forEach((ch, lIdx) => {
+    // 8. Off-white "UNO" silkscreen lettering
+    ["U", "N", "O"].forEach((ch, lIdx) => {
       const grid = FONT_5X7[ch];
       for (let r = 0; r < grid.length; r++) {
         for (let c = 0; c < grid[r].length; c++) {
@@ -605,24 +590,23 @@
       }
     });
 
-    // 9. Pulsing Electric Lime LEDs (ON, TX, RX, L)
-    const ledCoords = [
+    // 9. Four pulsing orange LEDs
+    for (const [lx, ly, lz] of [
       [-0.24, 0.12, -0.64],
       [0.04, 0.12, -0.64],
       [0.32, 0.12, -0.64],
       [1.28, 0.12, -0.54],
-    ];
-    for (const [lx, ly, lz] of ledCoords) {
-      addPart(new THREE.BoxGeometry(0.14, 0.10, 0.09), lx, ly, lz, 0, 0, 0, 0.014, 0xbfff00, 1);
+    ]) {
+      addPart(new THREE.BoxGeometry(0.14, 0.10, 0.09), lx, ly, lz, 0, 0, 0, 0.014, 0xff6a1f, 1);
     }
 
     return parts;
   }
 
-  // Build InstancedMesh with custom GPU offset + emissive attribute
   const arduinoGroup = new THREE.Group();
   arduinoGroup.rotation.set(0.24, -0.26, 0.11);
-  arduinoGroup.position.set(0, 0.62, -0.14);
+  // Start slightly submerged when animated so it rises out of the liquid
+  arduinoGroup.position.set(0, reducedMotion ? 0.58 : -0.22, -0.14);
   scene.add(arduinoGroup);
 
   const parts = buildArduinoParts();
@@ -641,9 +625,7 @@
   const emissiveAttr = new THREE.InstancedBufferAttribute(emissiveFlags, 1);
   voxelGeo.setAttribute("aEmissive", emissiveAttr);
 
-  const voxelUniforms = {
-    uLedPulse: { value: 1.0 },
-  };
+  const voxelUniforms = { uLedPulse: { value: 1.0 } };
 
   const voxelMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
@@ -678,7 +660,7 @@
         "#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
         if (vEmissive > 0.5) {
-          totalEmissiveRadiance += vec3(0.749, 1.0, 0.0) * (0.65 + 0.55 * uLedPulse);
+          totalEmissiveRadiance += vec3(1.0, 0.4157, 0.1216) * (0.65 + 0.55 * uLedPulse);
         }`
       );
   };
@@ -711,7 +693,6 @@
       dummy.updateMatrix();
       voxelMesh.setMatrixAt(idx, dummy.matrix);
 
-      // Subtle per-cube brightness variation strictly within the 3-color palette
       const shade = part.isEmissive ? 1.0 : 0.88 + Math.random() * 0.2;
       voxelMesh.setColorAt(
         idx,
@@ -732,16 +713,16 @@
   emissiveAttr.needsUpdate = true;
   arduinoGroup.add(voxelMesh);
 
-  // Soft additive bloom glow sprites over the 4 pulsing lime LEDs
+  // Soft additive orange bloom sprites over the 4 pulsing LEDs
   function makeGlowTexture() {
     const c = document.createElement("canvas");
     c.width = 128;
     c.height = 128;
     const ctx = c.getContext("2d");
     const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
-    g.addColorStop(0, "rgba(191, 255, 0, 0.92)");
-    g.addColorStop(0.35, "rgba(191, 255, 0, 0.3)");
-    g.addColorStop(1, "rgba(191, 255, 0, 0.0)");
+    g.addColorStop(0, "rgba(255, 106, 31, 0.92)");
+    g.addColorStop(0.35, "rgba(255, 106, 31, 0.32)");
+    g.addColorStop(1, "rgba(255, 106, 31, 0.0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 128, 128);
     return new THREE.CanvasTexture(c);
@@ -757,9 +738,9 @@
     const sp = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: glowTex,
-        color: 0xbfff00,
+        color: 0xff6a1f,
         transparent: true,
-        opacity: 0.6,
+        opacity: 0.62,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       })
@@ -777,7 +758,7 @@
     color: 0x050505,
     roughness: 0.05,
     metalness: 0.92,
-    emissive: 0x1e2900,
+    emissive: 0x2a1004,
     emissiveIntensity: 0.45,
   });
 
@@ -802,11 +783,11 @@
   }
 
   // ------------------------------------------------------------------------
-  // 6. 3D Pointer Raycasting & Voxel Spring-Damper Repulsion
+  // 6. 3D Pointer Raycasting, Arduino Click Electric Arc & Voxel Physics
   // ------------------------------------------------------------------------
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
-  const boardPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.62);
+  const boardPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.58);
   const worldHit = new THREE.Vector3();
   const localHit = new THREE.Vector3();
   const invBoardMatrix = new THREE.Matrix4();
@@ -849,14 +830,24 @@
         spawnRipple(nx, 1.0 - ny, 0.9);
       }
     }
+    return { nx, ny };
   }
 
   function clear3DPointer() {
     has3DPointer = false;
   }
 
+  // Clicking or tapping near the Arduino board triggers PixelFX electric arcs
+  hero.addEventListener("pointerdown", (e) => {
+    const { nx, ny } = update3DPointer(e.clientX, e.clientY, true);
+    const hitBoard = Math.abs(localHit.x) < 2.1 && Math.abs(localHit.z) < 1.5;
+    if (hitBoard && window.PFX && typeof window.PFX.playArduinoZap === "function") {
+      window.PFX.playArduinoZap(nx, ny);
+      spawnRipple(nx, 1.0 - ny, 1.4);
+    }
+  });
+
   hero.addEventListener("pointermove", (e) => update3DPointer(e.clientX, e.clientY, true));
-  hero.addEventListener("pointerdown", (e) => update3DPointer(e.clientX, e.clientY, true));
   hero.addEventListener("pointerleave", clear3DPointer);
   window.addEventListener("pointerup", clear3DPointer);
   window.addEventListener("pointercancel", clear3DPointer);
@@ -886,8 +877,14 @@
     renderer.setSize(w, h, false);
   });
 
-  // Pause WebGL rendering cleanly when scrolled below the hero
+  // Pause WebGL cleanly when offscreen OR when tab is hidden
   let heroVisible = true;
+  let tabHidden = document.hidden;
+
+  document.addEventListener("visibilitychange", () => {
+    tabHidden = document.hidden;
+  });
+
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(
       (entries) => {
@@ -898,6 +895,8 @@
   }
 
   let prevFrameTime = performance.now();
+  let hologramTriggered = false;
+  const RISE_DURATION = 2.0;
 
   function stepVoxelPhysics(dt) {
     if (reducedMotion || (!voxelsActive && !has3DPointer)) return;
@@ -925,7 +924,7 @@
           const push = falloff * falloff * VOXEL_MAX_PUSH;
           const inv = dist > 0.001 ? 1 / dist : 1;
           tx = dx * inv * push;
-          ty = (dy * inv + 0.55) * push; // subtle upward 3D lift
+          ty = (dy * inv + 0.55) * push;
           tz = dz * inv * push;
         }
       }
@@ -973,7 +972,7 @@
 
   function animate(now) {
     requestAnimationFrame(animate);
-    if (!heroVisible) return;
+    if (!heroVisible || tabHidden) return;
 
     const dt = Math.min(0.032, Math.max(0.004, (now - prevFrameTime) / 1000));
     prevFrameTime = now;
@@ -982,13 +981,25 @@
     liquidUniforms.uTime.value = t;
 
     if (!reducedMotion) {
-      // Slow rise & hover of the voxel Arduino out of the black liquid
-      arduinoGroup.position.y = 0.56 + Math.sin(t * 0.5) * 0.20;
+      // Smooth rise out of the tank, then hover + trigger PixelFX hologram once risen
+      if (t < RISE_DURATION) {
+        const u = t / RISE_DURATION;
+        const easeOut = 1 - Math.pow(1 - u, 3);
+        arduinoGroup.position.y = -0.22 + 0.78 * easeOut;
+      } else {
+        if (!hologramTriggered) {
+          hologramTriggered = true;
+          if (window.PFX && typeof window.PFX.playBoardHologram === "function") {
+            window.PFX.playBoardHologram();
+          }
+        }
+        arduinoGroup.position.y = 0.56 + Math.sin((t - RISE_DURATION) * 0.55) * 0.18;
+      }
+
       arduinoGroup.rotation.x += (0.24 + tiltX + Math.sin(t * 0.4) * 0.04 - arduinoGroup.rotation.x) * 0.045;
       arduinoGroup.rotation.z += (0.11 + tiltZ + Math.cos(t * 0.35) * 0.04 - arduinoGroup.rotation.z) * 0.045;
       arduinoGroup.rotation.y = -0.26 + Math.sin(t * 0.22) * 0.13;
 
-      // Pulse lime LEDs & shader emissive
       const pulse = 0.5 + 0.5 * Math.sin(t * 2.6);
       voxelUniforms.uLedPulse.value = pulse;
       ledSprites.forEach(({ sp, phase }) => {
@@ -998,7 +1009,6 @@
         sp.scale.set(sc, sc, 1);
       });
 
-      // Animate black liquid droplets dripping from board
       for (const d of drops) {
         const cycle = (t * d.speed + d.phase) % 1.0;
         const startY = arduinoGroup.position.y - 0.1;
